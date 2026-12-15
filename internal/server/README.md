@@ -14,7 +14,7 @@ kratos 三个 transport.Server 的构造与装配，是模板的「接线层」�
 
 - **中间件链**（http.go / grpc.go 同序）：`Recovery → TraceId → ClientIp → AccessLog → Auth`，gRPC 末尾追加 `Crypto.Middleware`。HTTP 的 crypto 不占中间件链——kratos 进入中间件前请求已完成解码，报文级加解密挂在 `RequestDecoder` / `RequestQueryDecoder` / `ResponseEncoder` / `ErrorEncoder` 四个编码钩子上（机制详见 [middleware README](../middleware/README.md)）。
 - **服务注册**：新增 API 时在 http.go 与 grpc.go 各登记一行 `Register<Xxx>HTTPServer` / `Register<Xxx>Server`（完整步骤见根 README「新增 API」）。
-- **体验页豁免**：playground 为手写 handler，不经 `ctx.Middleware`（无认证）；报文层经 `server.crypto.http.plaintext_whitelist` 默认条目 `/playground/**` 豁免信封。生产关闭方式：移除 [registerPlayground](playground.go) 调用并删除该白名单条目。
+- **体验页豁免**：playground 为手写 handler，不经 `ctx.Middleware`（无认证）；报文层经 `server.crypto.http.plaintext_whitelist` 默认条目 `/playground/**` 豁免信封。入口清单、豁免链细节与生产关闭方式见 [playground.md](playground.md)。
 
 ## Background
 

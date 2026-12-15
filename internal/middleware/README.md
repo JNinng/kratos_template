@@ -39,7 +39,7 @@ crypto 的 HTTP 部分不占中间件链：kratos 进入中间件时请求已完
 - **HTTP header 信封**：材料进 `X-Envelope-*` header，body 只留密文（POST）或为空（GET）；存在任一 `X-Envelope-*` header 即信封请求。明文门控：白名单路径强制明文（其上的信封请求拒绝），非白名单请求受 `none` 对称算法白名单门控——禁 none 即禁明文，POST/GET 一律拒绝（GET 缺口在 QueryDecoder 同步闭合）。
 - **gRPC body 信封**：构造时注册自定义 codec 覆盖 kratos 默认 `"json"` codec（信封自包含于 body，不依赖 metadata）；codec 接口拿不到 operation，明文门控移至 `Crypto.Middleware`——codec 检测到明文报文时在请求消息指针上打标记，中间件按 operation 判定白名单后放行或拒绝。
 - **密钥 stash 通道**：请求解出的 kD/kE 挂在消息指针上（HTTP 为 `*http.Request`，gRPC 为请求消息）经 `sync.Map` 传递；gRPC 侧由 Middleware 从 req 指针转移到 reply 指针，codec Marshal 消费后清理——codec 接口无上下文，指针寻址是唯一按请求传递通道。
-- **体验页原语**：`EncryptAsymmetric` / `DecryptAsymmetric` / `SimulateEnvelope` 供 [playground](../server/README.md) 调用，走与线上相同的验证管道（`openHeaderEnvelope`），逐步输出信封中间产物。
+- **体验页原语**：`EncryptAsymmetric` / `SimulateEnvelope` 等调试演示原语独立在 [crypto_playground.go](crypto_playground.go)，不参与请求链路；复用 `openHeaderEnvelope` 验证管道逐步输出信封中间产物，页面路由与生产关闭方式见 [server/playground.md](../server/playground.md)。
 
 ## 扩展指引
 
