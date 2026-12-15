@@ -148,3 +148,7 @@ project_new.cmd my_project
 ## 行尾约定
 
 `.gitattributes` 统一管理：`*.cmd`/`*.bat`/`*.ps1` 强制 CRLF，`*.sh`、Go 源码与配置文件强制 LF（Windows 检出亦保持 LF，保证脚本可直接上传服务器执行）。
+
+## 许可证
+
+[MIT](LICENSE)

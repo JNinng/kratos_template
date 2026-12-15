@@ -1,6 +1,7 @@
 .vscode
 .idea
 /logs/*
+/dist/
 certs/*
 !certs/k2026.pem
 

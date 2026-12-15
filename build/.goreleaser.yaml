@@ -18,6 +18,8 @@ before:
       {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\docker-compose.yml .{{ else }}cp ../docker-compose.yml .{{ end }}
     - >-
       {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\dockerfile .{{ else }}cp ../dockerfile .{{ end }}
+    - >-
+      {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\LICENSE .{{ else }}cp ../LICENSE .{{ end }}
 
 builds:
   - env:
@@ -45,6 +47,7 @@ archives:
       - server.sh
       - docker-compose.yml
       - dockerfile
+      - LICENSE
     # this name template makes the OS and Arch compatible with the results of `uname`.
     name_template: >-
       {{ .ProjectName }}_
