@@ -1,23 +1,25 @@
 # go_template
 
-Go 服务项目模板：kratos v3 生命周期管理 + kratos HTTP / gRPC 双 server（proto 驱动 API），内置配置热更新、多实例日志、统一中间件与完整的发布部署脚本，可直接作为新项目的起点。
+Go 服务项目模板：kratos v3 生命周期管理 + kratos HTTP / gRPC 双 server（proto 驱动 API），内置配置热更新、多实例日志、认证 / 可信代理 / 信封加解密等中间件能力（含加解密在线体验页）与完整的发布部署脚本，可直接作为新项目的起点。
 
 ## 目录结构
 
 ```
 go_template/
-├── api/ping/v1/        # API proto（含 google.api.http 注解）与生成的桩代码
+├── api/                # API proto（ping / crypto / error 三个域，含 google.api.http 注解）与生成的桩代码
 ├── cmd/app/            # 入口 main.go + wire 依赖注入（wire.go / wire_gen.go）
 ├── configs/            # 配置文件 go_template.yaml
-├── internal/
+├── internal/           # 关键目录含 README.md（机制能力与深入导航）
+│   ├── app/            # cobra 命令入口：根命令（默认启动服务）、version / keygen 子命令、kratos.App 组装
 │   ├── conf/           # 配置 proto（conf.proto）与生成的 conf.pb.go
-│   ├── config/         # 配置加载与热更新（Manager/OnChange）
+│   ├── config/         # 配置加载与热更新（Manager / Subscribe，消费者标准模式）
 │   ├── datalog/        # 第二日志实例（data_log）适配
-│   ├── logger/         # 主日志（zap）适配，支持热更新
-│   ├── middleware/     # recovery / trace_id / client_ip / access_log（transport middleware）
+│   ├── errors/         # 统一错误封装（reason 对齐 api/error/v1 枚举）
+│   ├── logger/         # 主日志（zap）适配，支持热更新与 slog 桥接
+│   ├── middleware/     # recovery / trace_id / client_ip / access_log / auth / crypto / trusted_proxy
 │   ├── service/        # 传输层适配：实现 api proto 生成的服务接口（DTO）
-│   └── server/         # http / grpc / background 三个 transport.Server（含 wire ProviderSet）
-├── pkg/                # id / ip / safe / version 可复用包
+│   └── server/         # http / grpc / background 三个 transport.Server + 加解密体验页（含 wire ProviderSet）
+├── pkg/                # crypto（信封协议原语）/ id / ip / safe / version 可复用包
 ├── build/              # goreleaser 配置与发布产物（dist/）
 ├── buf.yaml            # buf 模块定义（api + internal，依赖 googleapis）
 ├── buf.gen.yaml        # api proto 生成配置（pb / grpc / http 桩 / openapi.yaml）
