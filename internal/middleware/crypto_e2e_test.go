@@ -192,7 +192,7 @@ func e2eSetEnvelopeHeaders(req *http.Request, header http.Header) {
 	}
 }
 
-// e2ePostEnvelope 客户端按 v2 协议构造 header 信封并 POST（body 为密文二进制），
+// e2ePostEnvelope 客户端构造 header 信封并 POST（body 为密文二进制），
 // 返回响应体。
 func e2ePostEnvelope(t *testing.T, base string, plain []byte, keys *crypto.KeyPair, keyInfo e2ePublicKeyInfo) ([]byte, int) {
 	t.Helper()
@@ -210,7 +210,7 @@ func e2ePostEnvelope(t *testing.T, base string, plain []byte, keys *crypto.KeyPa
 	return e2eDo(t, req)
 }
 
-// e2eGetEnvelope 客户端按 v2 协议构造 header 信封并 GET（无 body、不发 iv，
+// e2eGetEnvelope 客户端构造 header 信封并 GET（无 body、不发 iv，
 // query 参与签名），返回响应体。
 func e2eGetEnvelope(t *testing.T, base, path, rawQuery string, keys *crypto.KeyPair, keyInfo e2ePublicKeyInfo) ([]byte, int) {
 	t.Helper()

@@ -12,7 +12,7 @@ import (
 
 // NewHTTPServer 创建 kratos HTTP 服务器并注册服务（路由由 api proto 的
 // google.api.http 注解生成），中间件与 gRPC 服务器共用同一套 transport middleware。
-// crypto 提供 v2 header 信封的请求/响应/错误编码钩子：body 解码（RequestDecoder，
+// crypto 提供 header 信封的请求/响应/错误编码钩子：body 解码（RequestDecoder，
 // ctx.Bind 路径）与查询参数解码（RequestQueryDecoder，ctx.BindQuery 路径，GET
 // 无 body 请求由此验证信封）两条路径共用同一验证管道；transport middleware
 // 收到的 req 已完成解码，报文级加解密须挂在编码钩子上。

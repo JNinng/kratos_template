@@ -88,7 +88,7 @@ pre { background:var(--surface-muted); border:1px solid var(--border); border-ra
   <!-- 信封模拟 -->
   <div class="card">
     <h2>信封全链路模拟 <span class="tag">算法组合：非对称 + 对称</span></h2>
-    <div class="sub">HTTP v2：信封材料在请求 header（X-Envelope-*），body 只留密文（POST）或为空（GET）；响应信封仍在 body。模拟以 POST /v1/echo 报文往返。</div>
+    <div class="sub">HTTP：信封材料在请求 header（X-Envelope-*），body 只留密文（POST）或为空（GET）；响应信封仍在 body。模拟以 POST /v1/echo 报文往返。</div>
     <label>非对称算法（密钥分发）</label>
     <select id="simAsymmetric"></select>
     <label>对称算法（内容加密）</label>

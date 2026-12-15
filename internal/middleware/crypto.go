@@ -105,7 +105,7 @@ type PublicKeyInfo struct {
 	Primary   bool   // 是否主密钥
 }
 
-// Crypto 加解密组件：HTTP 链路为 v2 header 信封（信封材料位于请求
+// Crypto 加解密组件：HTTP 链路为 header 信封（信封材料位于请求
 // X-Envelope-* header，body 只留数据密文或为空，禁用 none 后含 GET 在内的
 // 所有请求必须携带有效信封），gRPC 请求与全部响应为 body JSON 信封；密钥由
 // 客户端每次请求随机生成（kD 解请求体 / kE 加密响应体），经 RSA 公钥分发与
@@ -119,7 +119,7 @@ type PublicKeyInfo struct {
 // 须挂在编码钩子层：
 //   - HTTP：body 解码钩子（RequestDecoder，ctx.Bind 路径）与查询参数解码钩子
 //     （QueryDecoder，ctx.BindQuery 路径，GET 无 body 请求由此验证信封）、
-//     ResponseEncoder / ErrorEncoder；v2 信封判定基于 X-Envelope-* header
+//     ResponseEncoder / ErrorEncoder；信封判定基于 X-Envelope-* header
 //   - gRPC：构造时注册自定义 codec 覆盖默认 "json" codec（信封自包含于 body，
 //     不依赖 metadata），响应加密的密钥经「req 指针 -> 中间件 -> reply 指针」
 //     的 stash 通道传递（codec 接口无上下文，指针寻址是唯一按请求传递通道）
@@ -344,7 +344,7 @@ func (c *Crypto) takePlain(v any) bool {
 	return ok
 }
 
-// openEnvelope 按策略门控后解 gRPC body 信封（v1 形态，gRPC 链路沿用）：
+// openEnvelope 按策略门控后解 gRPC body 信封：
 // 对称/非对称算法白名单校验，随后走协议验证（时间戳 → key_id 选钥 → RSA 解
 // 密钥 → HMAC 验签 → AES-GCM 解密）。
 func openEnvelope(s *cryptoState, env *crypto.Envelope) ([]byte, *crypto.KeyPair, error) {
@@ -360,7 +360,7 @@ func openEnvelope(s *cryptoState, env *crypto.Envelope) ([]byte, *crypto.KeyPair
 	return crypto.OpenRequestEnvelope(env, s.keys, s.window)
 }
 
-// openHeaderEnvelope 按策略门控后解 HTTP v2 header 信封：对称算法（含 none
+// openHeaderEnvelope 按策略门控后解 HTTP header 信封：对称算法（含 none
 // 的已验签明文形态）/非对称算法白名单校验先行（与 gRPC 侧划分同构：白名单
 // 在 middleware、协议验证在 pkg/crypto），随后走协议验证（时间戳 → key_id
 // 选钥算法配对 → RSA 解密钥 → HMAC 验签（签名串按 method|path|query|iv|
@@ -433,7 +433,7 @@ func (c *Crypto) decodeRequest(defaultDecode khttp.DecodeRequestFunc) khttp.Deco
 }
 
 // RequestDecoder 返回 HTTP 请求体解码钩子（ctx.Bind 路径，POST 等携带 body
-// 的请求）：请求携带 X-Envelope-* header（v2 信封，材料进 header、body 只留
+// 的请求）：请求携带 X-Envelope-* header（信封材料进 header、body 只留
 // 密文）时按策略门控并解出明文后走默认解码；明文报文受 none 白名单门控
 // （禁用 none = 禁用明文）。
 func (c *Crypto) RequestDecoder() khttp.DecodeRequestFunc {
@@ -676,13 +676,13 @@ type EnvelopeStep struct {
 // Error 非空表示服务端管道拒绝了该信封（如白名单/时间戳/验签失败）。
 type EnvelopeSimulation struct {
 	Steps            []EnvelopeStep    `json:"steps"`
-	RequestHeaders   map[string]string `json:"request_headers"`   // 请求 header 信封键值集（v2：材料进 header，body 只留密文/空）
+	RequestHeaders   map[string]string `json:"request_headers"`   // 请求 header 信封键值集（材料进 header，body 只留密文/空）
 	ResponseEnvelope string            `json:"response_envelope"` // 响应信封 JSON（响应侧仍为 body 信封）
 	Verified         bool              `json:"verified"`
 	Error            string            `json:"error,omitempty"`
 }
 
-// 信封模拟的演示请求要素：v2 签名串含 method|path|query 请求要素，模拟以
+// 信封模拟的演示请求要素：签名串含 method|path|query 请求要素，模拟以
 // POST /v1/echo（无 query）报文参与签名与验证。
 const (
 	simMethod = "POST"

@@ -1,4 +1,3 @@
-// Package server 提供 kratos Server 实现，并声明 wire 依赖注入的 ProviderSet。
 package server
 
 import (

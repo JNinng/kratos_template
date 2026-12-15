@@ -1,7 +1,7 @@
 // Package crypto 信封（envelope）加解密协议原语：混合使用 RSA-OAEP-SHA256
 // （密钥分发）、HMAC-SHA256（完整性 + 防重放）与 AES-256-GCM（内容加密）。
 //
-// HTTP 链路（v2 header 信封，见 header.go）：信封材料（密钥分发/签名/时间戳）
+// HTTP 链路（header 信封，见 header.go）：信封材料（密钥分发/签名/时间戳）
 // 位于请求 header（X-Envelope-*），body 只留数据密文（POST）或为空（GET）；
 // 禁用 none 后所有请求（含 GET）必须携带有效信封 header。
 //
@@ -362,7 +362,7 @@ func VerifyTimestamp(timestamp int64, window time.Duration) bool {
 	return diff <= window
 }
 
-// NewRequestEnvelope 客户端侧构造加密 body 信封（gRPC 请求沿用 v1 形态）：
+// NewRequestEnvelope 客户端侧构造加密 body 信封（gRPC 请求形态）：
 // 生成 iv、按 symAlgorithm 加密请求体（当前仅实现 aes-256-gcm）、RSA 加密
 // 两把密钥并以 kD 完成签名（覆盖 algorithm|key_algorithm|key_id|iv|timestamp|
 // ciphertext）。keyID 为所用服务端公钥的 ID，keyAlgorithm 为非对称算法标识，

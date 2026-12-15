@@ -16,6 +16,7 @@ func InstantiateId() string {
 	return fmt.Sprintf("%s-%d", ip, os.Getpid())
 }
 
+// NewTraceID 生成 W3C 格式 TraceID（32 位 hex），零值无效时重试。
 func NewTraceID() trace.TraceID {
 	tid := trace.TraceID{}
 	for {

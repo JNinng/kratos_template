@@ -30,7 +30,7 @@ server:
   #   - 10.0.0.0/8
   #   - 127.0.0.1
   # 加解密中间件（默认关闭）：HTTP 与 gRPC 完全独立配置（各自密钥环与算法白名单）。
-  # HTTP（v2 header 信封）：信封材料位于请求 header（X-Envelope-*），body 只留密文（POST）或为空（GET），
+  # HTTP（header 信封）：信封材料位于请求 header（X-Envelope-*），body 只留密文（POST）或为空（GET），
   #   响应信封仍封装于 body（JSON，协议见 pkg/crypto）；禁用 none 后所有请求（含 GET）必须携带有效信封 header；
   # gRPC（body 信封）：请求/响应体整体封装为 JSON 信封（请求恒有消息体，无 GET 缺口）。
   # 密钥经 RSA 公钥分发 + 客户端随机生成，验证顺序：时间戳防重放 → 白名单 → RSA → HMAC 验签 → AES-GCM 解密；

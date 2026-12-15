@@ -2,8 +2,10 @@ package safe
 
 import "strings"
 
+// MaxByteSize SafeBody 的截断阈值（字节）。
 const MaxByteSize = 4 * 1024
 
+// SafeBody 将 body 转为字符串用于日志展示，超过 MaxByteSize 截断并追加标记。
 func SafeBody(b []byte) string {
 	if len(b) > MaxByteSize {
 		return string(b[:MaxByteSize]) + "... [truncated]"

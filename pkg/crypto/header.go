@@ -1,4 +1,4 @@
-// HTTP 链路 v2 信封：材料进 header，body 只留密文/空。信封判定为「存在任一
+// HTTP 链路信封：材料进 header，body 只留密文/空。信封判定为「存在任一
 // X-Envelope-* header」，必需集按请求形态定（POST 七项齐全，GET 不发 iv）；
 // 全部缺失视为明文请求，半缺视为非法信封拒绝。
 
@@ -39,7 +39,7 @@ const (
 	HeaderSignature = "X-Envelope-Signature"
 )
 
-// HeaderEnvelope v2 HTTP 请求信封材料（全部位于请求 header，body 只留密文
+// HeaderEnvelope HTTP 请求信封材料（全部位于请求 header，body 只留密文
 // 或为空）。IV/Timestamp 以 header 原样字符串（base64/十进制）承载，签名的
 // 即这些原样值。
 type HeaderEnvelope struct {
@@ -119,7 +119,7 @@ func CanonicalQuery(rawQuery string) string {
 	return b.String()
 }
 
-// HeaderSignatureString 构造 v2 请求签名串（canonical string）：
+// HeaderSignatureString 构造请求签名串（canonical string）：
 //
 //	method|path|query|key_id|key_algorithm|algorithm|iv|timestamp|payload_hash
 //
@@ -258,7 +258,7 @@ func parseHeaderEnvelope(method string, header http.Header) (*HeaderEnvelope, er
 	return env, nil
 }
 
-// OpenHeaderEnvelope 服务端侧验证并解 v2 HTTP header 信封，返回明文与两把
+// OpenHeaderEnvelope 服务端侧验证并解 HTTP header 信封，返回明文与两把
 // 密钥（kE 供响应加密复用）；验证顺序：必需集完整性 → 时间戳窗口 → 按
 // key_id 选条目 → 非对称算法配对一致性（防借壳）→ RSA 解出两把密钥 →
 // HMAC 验签（签名串按 method/path/query 实际请求要素与 payload_hash 重建，

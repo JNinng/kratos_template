@@ -18,6 +18,7 @@ func String() string {
 	return fmt.Sprintf("Version: %s\nCommit: %s\nDate: %s\nGoVersion: %s", Version, Commit, Date, GoVersion)
 }
 
+// Print 输出版本信息到标准输出。
 func Print() {
 	fmt.Println(String())
 }

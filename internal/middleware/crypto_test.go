@@ -118,7 +118,7 @@ func parsePEMPublicKey(t *testing.T, pemStr string) *rsa.PublicKey {
 	return pub.(*rsa.PublicKey)
 }
 
-// envelopeRequest 构造携带 v2 header 信封的 HTTP POST 请求（HTTP 主密钥加密，
+// envelopeRequest 构造携带 header 信封的 HTTP POST 请求（HTTP 主密钥加密，
 // body 为密文二进制），返回请求、客户端密钥对与所用密钥 ID。
 func envelopeRequest(t *testing.T, c *Crypto, plain []byte) (*http.Request, *crypto.KeyPair, string) {
 	t.Helper()
@@ -126,7 +126,7 @@ func envelopeRequest(t *testing.T, c *Crypto, plain []byte) (*http.Request, *cry
 	return envelopeRequestWithID(t, c, plain, pub, keyID)
 }
 
-// envelopeRequestWithID 构造携带 v2 header 信封的 HTTP POST 请求，指定公钥与密钥 ID。
+// envelopeRequestWithID 构造携带 header 信封的 HTTP POST 请求，指定公钥与密钥 ID。
 func envelopeRequestWithID(t *testing.T, c *Crypto, plain []byte, pub *rsa.PublicKey, keyID string) (*http.Request, *crypto.KeyPair, string) {
 	t.Helper()
 	keys := mustClientKeys(t)
@@ -140,7 +140,7 @@ func envelopeRequestWithID(t *testing.T, c *Crypto, plain []byte, pub *rsa.Publi
 	return r, keys, keyID
 }
 
-// envelopeGetRequest 构造携带 v2 header 信封的 HTTP GET 请求（无 body、不发 iv）。
+// envelopeGetRequest 构造携带 header 信封的 HTTP GET 请求（无 body、不发 iv）。
 func envelopeGetRequest(t *testing.T, c *Crypto, path, rawQuery string) (*http.Request, *crypto.KeyPair, string) {
 	t.Helper()
 	keyID, pub := cryptoPrimaryKey(t, c, ProtocolHTTP)
@@ -945,7 +945,7 @@ func TestPlaygroundSimulateEnvelope(t *testing.T) {
 	if len(sim.Steps) < 10 {
 		t.Fatalf("步骤数 = %d, want >= 10", len(sim.Steps))
 	}
-	// 请求信封输出为 header 键值集（v2 七项），响应信封仍为 body JSON
+	// 请求信封输出为 header 键值集（七项齐全），响应信封仍为 body JSON
 	if len(sim.RequestHeaders) != 7 {
 		t.Fatalf("请求 header 键值数 = %d, want 7: %+v", len(sim.RequestHeaders), sim.RequestHeaders)
 	}
