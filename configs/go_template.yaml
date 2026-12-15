@@ -97,7 +97,13 @@ server:
       # 默认放行公钥分发接口（加解密协商依赖，否则协商死锁）
       plaintext_whitelist:
         - /crypto.v1.CryptoService/GetPublicKey
-      # keys: ... / asymmetric_algorithms: ... / algorithms: ...
+      # keys 与 http 链路各自独立构建密钥环，这里复用同一私钥文件（同一密钥对跨链路复用无碍，
+      # 公钥分发接口按链路各自返回）；条目字段说明与生产替换警告见上方 http 子节注释
+      keys:
+        - id: k2026         # path 形态：主密钥（公钥签发），私钥文件位于项目根 certs/k2026.pem
+          algorithm: rsa-oaep-sha256
+          path: certs/k2026.pem
+      # asymmetric_algorithms: ... / algorithms: ...
 
 # 后台定时任务（输出间隔支持热更新，background 组件订阅该节）
 background:
