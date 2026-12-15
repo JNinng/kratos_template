@@ -1,0 +1,95 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: ""
+    version: 0.0.1
+paths:
+    /v1/crypto/key:
+        get:
+            tags:
+                - CryptoService
+            description: GetPublicKey 返回 PEM 编码的 RSA 公钥，客户端用其加密请求信封中的 key_cipher。
+            operationId: CryptoService_GetPublicKey
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/crypto.v1.GetPublicKeyReply'
+    /v1/ping:
+        get:
+            tags:
+                - PingService
+            description: Ping 探测服务存活状态，返回 pong。
+            operationId: PingService_Ping
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ping.v1.PingReply'
+components:
+    schemas:
+        crypto.v1.CryptoKeySet:
+            type: object
+            properties:
+                keys:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/crypto.v1.CryptoPublicKey'
+            description: CryptoKeySet 一组公钥（对应一条链路的密钥环，首个条目 primary 为 true）。
+        crypto.v1.CryptoPublicKey:
+            type: object
+            properties:
+                keyId:
+                    type: string
+                    description: 密钥 ID，须回填到请求信封的 key_id 字段。
+                publicKey:
+                    type: string
+                    description: PEM 编码的 RSA 公钥（PKIX 格式）。
+                primary:
+                    type: boolean
+                    description: 是否为主密钥（新请求应优先使用；其余为轮换期旧密钥，仅用于解密旧密文）。
+                algorithm:
+                    type: string
+                    description: |-
+                        非对称算法标识，须回填到请求信封的 key_algorithm 字段（服务端校验
+                         信封 key_algorithm 与该密钥配对算法严格一致）。
+            description: CryptoPublicKey 公钥条目：客户端按 key_id 在请求信封 key_id 字段中选钥。
+        crypto.v1.GetPublicKeyReply:
+            type: object
+            properties:
+                http:
+                    allOf:
+                        - $ref: '#/components/schemas/crypto.v1.CryptoKeySet'
+                    description: HTTP 链路信封使用的密钥（server.crypto.http.keys）。
+                grpc:
+                    allOf:
+                        - $ref: '#/components/schemas/crypto.v1.CryptoKeySet'
+                    description: gRPC 链路信封使用的密钥（server.crypto.grpc.keys）。
+            description: |-
+                GetPublicKeyReply 是 GetPublicKey 的响应：HTTP 与 gRPC 链路加解密完全
+                 独立（各自密钥环），客户端按实际调用的协议取对应密钥集。
+        ping.v1.PingReply:
+            type: object
+            properties:
+                message:
+                    type: string
+                    description: 固定返回 pong，表示服务存活。
+            description: PingReply 是 PingService.Ping 的响应。
+tags:
+    - name: CryptoService
+      description: |-
+        CryptoService 提供加解密协商的公钥分发接口（明文访问，须加入认证白名单）。
+         协议流程：客户端获取公钥后为每次请求随机生成两把 AES-256 密钥
+         （解密请求体 kD / 加密响应体 kE），用公钥加密后放入请求信封的 key_cipher 字段，
+         信封结构与服务端验签解密流程见 pkg/crypto。
+    - name: PingService
+      description: |-
+        PingService 提供健康检查接口，作为模板的标准 API 定义示例：
+         在 api/<domain>/<version>/ 下定义服务与 google.api.http 注解，
+         执行 make api 生成 pb / grpc / http 桩代码后，在 internal/service 实现业务。

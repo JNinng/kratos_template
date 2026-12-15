@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package go_template.api;
+
+option go_package = "go_template/internal/conf;conf";
+
+import "google/protobuf/duration.proto";
+
+// Bootstrap 应用完整配置，配置文件（yaml）结构与该定义一一对应。
+// 修改字段后执行 make config 重新生成 conf.pb.go。
+message Bootstrap {
+  // 应用基础信息。
+  App app = 1;
+  // 服务器配置。
+  Server server = 2;
+  // 后台定时任务配置。
+  Background background = 3;
+  // 主日志实例（对应配置节 log）。
+  Log log = 4;
+  // 数据日志实例（对应配置节 data_log，多实例示例）。
+  Log data_log = 5;
+}
+
+// Background 后台定时任务配置。
+message Background {
+  // 日志输出间隔；热更新立即生效（background 组件订阅该节原子替换）。
+  google.protobuf.Duration interval = 1;
+}
+
+// App 应用基础信息。
+message App {
+  // 应用名，用于日志 service.name 等标识。
+  string name = 1;
+}
+
+// Server 服务器配置。
+message Server {
+  // HTTP 服务器配置。
+  message HTTP {
+    // 监听网络类型，空串默认 tcp。
+    string network = 1;
+    // 监听地址，如 ":8080"。
+    string addr = 2;
+    // 单请求超时时间；unset 时由 kratos 使用内置默认值。
+    google.protobuf.Duration timeout = 3;
+  }
+  // GRPC 服务器配置。
+  message GRPC {
+    // 监听网络类型，空串默认 tcp。
+    string network = 1;
+    // 监听地址，如 ":9000"。
+    string addr = 2;
+    // 单请求超时时间；unset 时由 kratos 使用内置默认值。
+    google.protobuf.Duration timeout = 3;
+  }
+  // Auth 认证配置。
+  message Auth {
+    // 是否启用认证中间件；热更新立即生效。
+    bool enabled = 1;
+    // 白名单路径列表；热更新立即生效。
+    // 以 /** 结尾的条目按前缀匹配（如 /v1/ping/** 匹配 /v1/ping 及其子路径），其余精确匹配。
+    // HTTP 场景填请求路径（如 /v1/ping），gRPC 场景填 operation（如 /ping.v1.PingService/Ping），
+    // 中间件对两者分别判定，命中任一即放行。
+    repeated string whitelist = 2;
+  }
+  // Crypto 加解密中间件配置：HTTP 与 gRPC 完全独立（各自密钥环与算法白名单）。
+  message Crypto {
+    // RSA 密钥条目。
+    message Key {
+      // 密钥 ID：客户端信封 key_id 字段按此选钥，须唯一；为空的条目跳过加载。
+      string id = 1;
+      // RSA 私钥 PEM 文件路径（PKCS#8 / PKCS#1）；优先于 pem 字段。
+      string path = 2;
+      // RSA 私钥 PEM 内容（内联配置，与 path 二选一）；path 为空时使用。
+      string pem = 3;
+      // 非对称算法标识：与该私钥配对，信封 key_algorithm 必须与之严格一致；
+      // 为空默认 rsa-oaep-sha256。当前仅实现 rsa-oaep-sha256，其他算法可
+      // 表达但私钥无法加载（跳过并告警）。
+      string algorithm = 4;
+    }
+    // Protocol 链路独立加解密配置（http 与 grpc 子节结构完全一致）。
+    message Protocol {
+      // 是否启用该链路加解密中间件；热更新立即生效。
+      bool enabled = 1;
+      // RSA 密钥环（多对密钥，支持轮换）：列表第一个加载成功的为主密钥
+      // （公钥签发用），其余仅解密（轮换期旧密钥）；全部加载失败时使用启动
+      // 随机生成的临时密钥（ID 为 ephemeral，仅供脚手架演示，重启更换）；
+      // 热更新立即生效。
+      repeated Key keys = 2;
+      // 时间戳防重放窗口；热更新立即生效。
+      google.protobuf.Duration replay_window = 3;
+      // 允许的非对称算法（密钥分发）；为空默认 ["rsa-oaep-sha256"]；
+      // 不含某算法即禁用之，全禁等于该链路协商通道关闭；热更新立即生效。
+      repeated string asymmetric_algorithms = 4;
+      // 允许的对称算法（内容加密）；为空默认 ["aes-256-gcm", "none"]；
+      // 不含 none 即禁用明文（HTTP 无信封 header 的明文请求 POST/GET 一律拒绝，
+      // algorithm=none 的已验签明文信封同样拒绝；gRPC 明文请求拒绝）；
+      // 热更新立即生效。
+      repeated string algorithms = 5;
+      // 明文白名单：命中的请求强制明文——明文请求放行（不受 none 门控），
+      // 信封请求拒绝，响应保持明文；热更新立即生效。
+      // 条目规则与 auth.whitelist 一致：以 /** 结尾按前缀匹配（命中前缀及其
+      // / 子路径），其余精确匹配；HTTP 填请求路径（如 /playground/**），
+      // gRPC 填 operation（如 /crypto.v1.CryptoService/GetPublicKey）。
+      repeated string plaintext_whitelist = 6;
+    }
+    // HTTP 链路加解密配置（完全独立，含密钥环）。
+    Protocol http = 1;
+    // gRPC 链路加解密配置（完全独立，含密钥环）。
+    Protocol grpc = 2;
+  }
+  HTTP http = 1;
+  GRPC grpc = 2;
+  // 认证配置；热更新立即生效。
+  Auth auth = 3;
+  // 可信代理 IP/CIDR 列表（如 10.0.0.0/8、127.0.0.1）；热更新立即生效。
+  // 为空表示全信任（采信 X-Real-Ip / traceparent 等转发请求头，默认行为）；
+  // 非空时仅直连对端 IP 命中列表的请求才采信转发头，其余取对端地址或强制生成新 TraceID。
+  repeated string trusted_proxies = 4;
+  // 加解密配置（http / grpc 子节完全独立）；热更新立即生效。
+  Crypto crypto = 5;
+}
+
+// Log 日志实例配置（zap 实现），log 与 data_log 共用该结构。
+message Log {
+  // 日志级别：debug/info/warn/error；热更新立即生效。
+  string level = 1;
+  // 文件输出格式：json 或 text；热更新立即生效。
+  string format = 2;
+  // 日志文件路径；为空时仅输出到控制台（须开启 to_console）；热更新立即生效。
+  string path = 3;
+  // 单个日志文件大小上限（MB）；热更新立即生效。
+  int32 max_size = 4;
+  // 轮转日志保留天数；热更新立即生效。
+  int32 max_age = 5;
+  // 最多保留的轮转日志文件数；热更新立即生效。
+  int32 max_backups = 6;
+  // 是否压缩轮转后的日志文件；热更新立即生效。
+  bool compress = 7;
+  // 是否同时输出到标准输出；热更新立即生效。
+  bool to_console = 8;
+  // 控制台输出格式：json 或 text；为空跟随 format；热更新立即生效。
+  string console_format = 9;
+}

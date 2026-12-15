@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package crypto.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "go_template/api/crypto/v1;v1";
+option java_multiple_files = true;
+option java_package = "com.go_template.api.crypto.v1";
+option java_outer_classname = "CryptoProto";
+
+// CryptoService 提供加解密协商的公钥分发接口（明文访问，须加入认证白名单）。
+// 协议流程：客户端获取公钥后为每次请求随机生成两把 AES-256 密钥
+// （解密请求体 kD / 加密响应体 kE），用公钥加密后放入请求信封的 key_cipher 字段，
+// 信封结构与服务端验签解密流程见 pkg/crypto。
+service CryptoService {
+  // GetPublicKey 返回 PEM 编码的 RSA 公钥，客户端用其加密请求信封中的 key_cipher。
+  rpc GetPublicKey (GetPublicKeyRequest) returns (GetPublicKeyReply) {
+    option (google.api.http) = {
+      get: "/v1/crypto/key"
+    };
+  }
+}
+
+// GetPublicKeyRequest 是 GetPublicKey 的入参，当前无字段。
+message GetPublicKeyRequest {
+}
+
+// CryptoPublicKey 公钥条目：客户端按 key_id 在请求信封 key_id 字段中选钥。
+message CryptoPublicKey {
+  // 密钥 ID，须回填到请求信封的 key_id 字段。
+  string key_id = 1;
+  // PEM 编码的 RSA 公钥（PKIX 格式）。
+  string public_key = 2;
+  // 是否为主密钥（新请求应优先使用；其余为轮换期旧密钥，仅用于解密旧密文）。
+  bool primary = 3;
+  // 非对称算法标识，须回填到请求信封的 key_algorithm 字段（服务端校验
+  // 信封 key_algorithm 与该密钥配对算法严格一致）。
+  string algorithm = 4;
+}
+
+// CryptoKeySet 一组公钥（对应一条链路的密钥环，首个条目 primary 为 true）。
+message CryptoKeySet {
+  repeated CryptoPublicKey keys = 1;
+}
+
+// GetPublicKeyReply 是 GetPublicKey 的响应：HTTP 与 gRPC 链路加解密完全
+// 独立（各自密钥环），客户端按实际调用的协议取对应密钥集。
+message GetPublicKeyReply {
+  // HTTP 链路信封使用的密钥（server.crypto.http.keys）。
+  CryptoKeySet http = 1;
+  // gRPC 链路信封使用的密钥（server.crypto.grpc.keys）。
+  CryptoKeySet grpc = 2;
+}

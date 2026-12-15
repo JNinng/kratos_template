@@ -1,0 +1,27 @@
+# 行尾统一策略（全项目）
+# 默认：所有文本入库统一 LF，检出时按下方规则覆盖
+* text=auto
+
+# Windows 脚本强制 CRLF（cmd 批处理对换行敏感，必须是 CRLF）
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Linux 脚本强制 LF（Windows 检出也保持 LF，保证上传服务器可直接执行）
+*.sh text eol=lf
+
+# 源码与配置类统一 LF
+*.go text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.mod text eol=lf
+*.sum text eol=lf
+dockerfile text eol=lf
+
+# 二进制文件不做任何转换
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.exe binary

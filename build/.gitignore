@@ -1,0 +1,8 @@
+# Added by goreleaser init:
+dist/
+configs/
+
+docker-compose.yml
+dockerfile
+go_template.yaml
+server.sh

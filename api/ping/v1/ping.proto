@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package ping.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "go_template/api/ping/v1;v1";
+option java_multiple_files = true;
+option java_package = "com.go_template.api.ping.v1";
+option java_outer_classname = "PingProto";
+
+// PingService 提供健康检查接口，作为模板的标准 API 定义示例：
+// 在 api/<domain>/<version>/ 下定义服务与 google.api.http 注解，
+// 执行 make api 生成 pb / grpc / http 桩代码后，在 internal/service 实现业务。
+service PingService {
+  // Ping 探测服务存活状态，返回 pong。
+  rpc Ping (PingRequest) returns (PingReply) {
+    option (google.api.http) = {
+      get: "/v1/ping"
+    };
+  }
+}
+
+// PingRequest 是 PingService.Ping 的入参，当前无字段。
+message PingRequest {
+}
+
+// PingReply 是 PingService.Ping 的响应。
+message PingReply {
+  // 固定返回 pong，表示服务存活。
+  string message = 1;
+}

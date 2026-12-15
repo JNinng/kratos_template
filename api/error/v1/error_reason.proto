@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package error.v1;
+
+option go_package = "go_template/api/error/v1;v1";
+option java_multiple_files = true;
+option java_package = "com.go_template.api.error.v1";
+option java_outer_classname = "ErrorReasonProto";
+
+// ErrorReason 是全项目统一的业务错误码枚举：
+// API 层错误 reason 一律取本枚举值的字符串形式（如 "NOT_FOUND"），
+// 新增错误码时在此追加枚举值，并在 internal/errors 补充对应 sentinel 错误。
+enum ErrorReason {
+  // 默认值，不表示具体错误。
+  ERROR_UNSPECIFIED = 0;
+  // 无效的请求参数（HTTP 400 / gRPC INVALID_ARGUMENT）。
+  INVALID_ARGUMENT = 1;
+  // 未认证（HTTP 401 / gRPC UNAUTHENTICATED）。
+  UNAUTHORIZED = 2;
+  // 已认证但无权限（HTTP 403 / gRPC PERMISSION_DENIED）。
+  FORBIDDEN = 3;
+  // 资源不存在（HTTP 404 / gRPC NOT_FOUND）。
+  NOT_FOUND = 4;
+  // 资源冲突，如唯一键重复（HTTP 409 / gRPC ALREADY_EXISTS）。
+  CONFLICT = 5;
+  // 服务端内部错误（HTTP 500 / gRPC INTERNAL）。
+  INTERNAL = 6;
+}

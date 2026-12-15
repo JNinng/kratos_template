@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>加解密体验场</title>
+<style>
+:root {
+  --surface: #F7F7F8; --surface-muted: #EFEFF2; --text: #171717; --muted: #52525B;
+  --border: rgba(23,23,23,.12); --brand: #0FDC78; --brand-soft: #E5FFF2; --brand-text: #004D26;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --surface:#171717; --surface-muted:#262626; --text:#E5E5E5; --muted:#A1A1AA; --border:rgba(229,229,229,.12); --brand:#32F08C; --brand-soft:#004D26; --brand-text:#E5FFF2; }
+}
+* { box-sizing: border-box; }
+body { margin:0; padding:24px; background:var(--surface); color:var(--text);
+  font: 14px/1.6 "PingFang SC","Segoe UI",system-ui,sans-serif; }
+h1 { font-size:18px; margin:0 0 4px; } .sub { color:var(--muted); font-size:12px; margin-bottom:20px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:16px; align-items:start; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+.card h2 { font-size:15px; margin:0 0 12px; } .card h2 .tag { color:var(--muted); font-weight:400; font-size:12px; margin-left:8px; }
+label { display:block; color:var(--muted); font-size:12px; margin:10px 0 4px; }
+select, textarea, input {
+  width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:8px;
+  background:var(--surface-muted); color:var(--text); font:13px/1.4 var(--mono); }
+textarea { resize:vertical; min-height:64px; }
+button { margin-top:10px; padding:7px 14px; border:none; border-radius:8px; cursor:pointer;
+  background:var(--brand); color:var(--brand-text); font-weight:600; font-size:13px; }
+button.ghost { background:var(--surface-muted); color:var(--text); border:1px solid var(--border); }
+pre { background:var(--surface-muted); border:1px solid var(--border); border-radius:8px;
+  padding:9px 11px; font:12px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all;
+  max-height:200px; overflow:auto; margin:8px 0 0; }
+.ok { color:var(--brand-text); background:var(--brand-soft); border-radius:8px; padding:6px 10px; margin-top:8px; font-size:13px; }
+.err { color:#B42318; background:rgba(232,70,58,.08); border-radius:8px; padding:6px 10px; margin-top:8px; font-size:13px; }
+.step { border-left:2px solid var(--border); margin:0 0 10px 6px; padding:2px 0 2px 12px; }
+.step b { font-size:13px; } .step .d { color:var(--muted); font-size:12px; }
+.step pre { max-height:150px; }
+.keys td { padding:4px 8px; border-bottom:1px solid var(--border); font:12px var(--mono); }
+.keys { width:100%; border-collapse:collapse; }
+.pill { display:inline-block; padding:1px 8px; border-radius:999px; background:var(--brand-soft);
+  color:var(--brand-text); font-size:11px; }
+</style>
+</head>
+<body>
+<h1>加解密体验场</h1>
+<div class="sub">非对称密钥来自服务端配置密钥环，加解密由后端执行；信封模拟走真实服务端验证管道。仅用于开发体验。</div>
+
+<div class="grid">
+  <!-- 配置密钥 -->
+  <div class="card">
+    <h2>配置密钥环 <span class="tag">/v1/crypto/key 数据源</span></h2>
+    <label>链路</label>
+    <select id="protocol"><option value="http">http</option><option value="grpc">grpc</option></select>
+    <button onclick="loadKeys()">加载密钥</button>
+    <table class="keys" id="keysTable" style="margin-top:12px"></table>
+  </div>
+
+  <!-- 非对称 -->
+  <div class="card">
+    <h2>非对称加解密 <span class="tag">后端执行</span></h2>
+    <label>算法（与密钥配对，须一致）</label>
+    <select id="asymAlgorithm"></select>
+    <label>密钥</label><select id="asymKey"></select>
+    <label>明文（≤ 公钥加密上限）</label>
+    <textarea id="asymPlain">hello-playground</textarea>
+    <button onclick="asymEncrypt()">公钥加密</button>
+    <pre id="asymCipher" style="display:none"></pre>
+    <button class="ghost" onclick="asymDecrypt()">私钥解密</button>
+    <div id="asymResult"></div>
+  </div>
+
+  <!-- 对称 -->
+  <div class="card">
+    <h2>对称加解密 <span class="tag">后端执行</span></h2>
+    <label>算法</label>
+    <select id="symAlgorithm"></select>
+    <label>密钥（32 字节 base64）</label>
+    <input id="symKey" placeholder="留空点右侧按钮随机生成">
+    <button class="ghost" onclick="symKeyGen()">随机生成密钥</button>
+    <label>明文</label>
+    <textarea id="symPlain">sym-playground</textarea>
+    <button onclick="symEncrypt()">加密（自动生成 iv）</button>
+    <pre id="symOut" style="display:none"></pre>
+    <button class="ghost" onclick="symDecrypt()">解密回填明文</button>
+    <div id="symResult"></div>
+  </div>
+
+  <!-- 信封模拟 -->
+  <div class="card">
+    <h2>信封全链路模拟 <span class="tag">算法组合：非对称 + 对称</span></h2>
+    <div class="sub">HTTP v2：信封材料在请求 header（X-Envelope-*），body 只留密文（POST）或为空（GET）；响应信封仍在 body。模拟以 POST /v1/echo 报文往返。</div>
+    <label>非对称算法（密钥分发）</label>
+    <select id="simAsymmetric"></select>
+    <label>对称算法（内容加密）</label>
+    <select id="simSymmetric"></select>
+    <label>密钥（按非对称算法过滤）</label>
+    <select id="simKey"></select>
+    <label>业务明文（proto 序列化后的报文在体验中以 JSON 示意）</label>
+    <textarea id="simPlain">{"message":"envelope-demo"}</textarea>
+    <button onclick="simulate()">模拟客户端 → 服务端 → 响应</button>
+    <div id="simResult"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+const b64bytes = u8 => btoa(String.fromCharCode(...u8));
+const randomB64Key = () => { const u8 = new Uint8Array(32); crypto.getRandomValues(u8); return b64bytes(u8); };
+
+async function api(path, body) {
+  const resp = await fetch(path, body === undefined ? {} :
+    { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.message || ('HTTP ' + resp.status));
+  return data;
+}
+function show(id, cls, text) { const el = $(id); el.className = cls; el.textContent = text; el.style.display='block'; }
+function fillSelect(el, options) {
+  el.innerHTML = options.map(o => `<option value="${o}">${o}</option>`).join('');
+}
+
+let algorithms = { asymmetric: [], symmetric: [] };
+let keysCache = [];
+function renderKeys(list) {
+  keysCache = list;
+  $('keysTable').innerHTML = '<tr><th>key_id</th><th>algorithm</th><th>角色</th></tr>' +
+    list.map(k => `<tr><td>${k.key_id}</td><td>${k.algorithm}</td><td>${k.primary ? '<span class="pill">主密钥</span>' : '解密'}</td></tr>`).join('');
+  renderKeySelects();
+}
+// keyOptions 生成按配对算法过滤后的密钥下拉选项；无匹配密钥时给占位项。
+function keyOptions(list, algorithm) {
+  const matched = list.filter(k => k.algorithm === algorithm);
+  if (matched.length === 0) return '<option value="">（无该算法的密钥）</option>';
+  return matched.map(k => `<option value="${k.key_id}">${k.key_id}（${k.algorithm}${k.primary ? ' · 主' : ''}）</option>`).join('');
+}
+function renderKeySelects() {
+  $('asymKey').innerHTML = keyOptions(keysCache, $('asymAlgorithm').value);
+  $('simKey').innerHTML = keyOptions(keysCache, $('simAsymmetric').value);
+}
+async function loadAlgorithms() {
+  try { algorithms = await api('/playground/api/algorithms'); } catch (e) { return; }
+  fillSelect($('asymAlgorithm'), algorithms.asymmetric);
+  fillSelect($('symAlgorithm'), algorithms.symmetric);
+  fillSelect($('simAsymmetric'), algorithms.asymmetric);
+  fillSelect($('simSymmetric'), algorithms.symmetric);
+}
+async function loadKeys() {
+  try { renderKeys((await api('/playground/api/keys?protocol=' + $('protocol').value)).keys); }
+  catch (e) { show('asymResult', 'err', '加载失败: ' + e.message); }
+}
+$('protocol').addEventListener('change', () => loadKeys());
+$('asymAlgorithm').addEventListener('change', renderKeySelects);
+$('simAsymmetric').addEventListener('change', renderKeySelects);
+// 先加载算法能力填充下拉，再加载密钥渲染选中项，避免时序竞争
+loadAlgorithms().then(loadKeys);
+
+async function asymEncrypt() {
+  try {
+    const r = await api('/playground/api/asymmetric/encrypt',
+      { protocol: $('protocol').value, key_id: $('asymKey').value, algorithm: $('asymAlgorithm').value, plaintext: $('asymPlain').value });
+    $('asymCipher').style.display = 'block'; $('asymCipher').textContent = r.ciphertext;
+    $('asymCipher').dataset.value = r.ciphertext;
+    show('asymResult', 'ok', '公钥加密成功（模拟客户端加密 key_cipher）');
+  } catch (e) { show('asymResult', 'err', e.message); $('asymCipher').style.display = 'none'; }
+}
+async function asymDecrypt() {
+  try {
+    const cipher = $('asymCipher').dataset.value || '';
+    if (!cipher) throw new Error('请先执行公钥加密');
+    const r = await api('/playground/api/asymmetric/decrypt',
+      { protocol: $('protocol').value, key_id: $('asymKey').value, algorithm: $('asymAlgorithm').value, ciphertext: cipher });
+    const ok = r.plaintext === $('asymPlain').value;
+    show('asymResult', ok ? 'ok' : 'err', (ok ? '✓ 解密一致: ' : '✗ 解密不一致: ') + r.plaintext);
+  } catch (e) { show('asymResult', 'err', e.message); }
+}
+function symKeyGen() { $('symKey').value = randomB64Key(); }
+async function symEncrypt() {
+  try {
+    if (!$('symKey').value) symKeyGen();
+    const r = await api('/playground/api/symmetric/encrypt',
+      { algorithm: $('symAlgorithm').value, key: $('symKey').value, plaintext: $('symPlain').value });
+    $('symOut').style.display = 'block';
+    $('symOut').textContent = 'iv(base64)=' + r.iv + '\nciphertext(base64)=' + r.ciphertext;
+    $('symOut').dataset.iv = r.iv; $('symOut').dataset.ct = r.ciphertext;
+    show('symResult', 'ok', '加密成功（认证标签附于密文尾部）');
+  } catch (e) { show('symResult', 'err', e.message); }
+}
+async function symDecrypt() {
+  try {
+    const r = await api('/playground/api/symmetric/decrypt',
+      { algorithm: $('symAlgorithm').value, key: $('symKey').value, iv: $('symOut').dataset.iv || '', ciphertext: $('symOut').dataset.ct || '' });
+    const ok = r.plaintext === $('symPlain').value;
+    show('symResult', ok ? 'ok' : 'err', (ok ? '✓ 解密一致: ' : '✗ 解密不一致: ') + r.plaintext);
+  } catch (e) { show('symResult', 'err', e.message); }
+}
+async function simulate() {
+  $('simResult').innerHTML = '';
+  try {
+    const r = await api('/playground/api/envelope/simulate',
+      { protocol: $('protocol').value, key_id: $('simKey').value,
+        asymmetric: $('simAsymmetric').value, symmetric: $('simSymmetric').value,
+        plaintext: $('simPlain').value });
+    let html = '';
+    for (const s of r.steps) {
+      html += `<div class="step"><b>${s.name}</b>${s.detail ? `<div class="d">${s.detail}</div>` : ''}${s.value ? `<pre>${escapeHtml(s.value)}</pre>` : ''}</div>`;
+    }
+    if (r.error) html += `<div class="err">服务端拒绝: ${escapeHtml(r.error)}</div>`;
+    if (r.verified) html += `<div class="ok">✓ 交互验证通过：客户端原文 = 服务端解密 = 响应解密</div>`;
+    $('simResult').innerHTML = html;
+  } catch (e) { show('simResult', 'err', e.message); }
+}
+const escapeHtml = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+</script>
+</body>
+</html>

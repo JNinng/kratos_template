@@ -1,0 +1,129 @@
+# 支持占位符语法 ${name:default}：
+#   - ${app.name}        引用配置文件内其他键（按 . 分层路径）
+#   - ${LOG_LEVEL:info}  引用环境变量 GO_TEMPLATE_LOG_LEVEL，未设置时使用默认值
+# 占位符无法解析时替换为空串
+# 配置结构与 internal/conf/conf.proto 一一对应，修改字段后执行 make config 重新生成
+app:
+  name: go_template
+
+server:
+  http:
+    addr: ":8080" # HTTP 监听地址
+    timeout: 1s   # 单请求超时时间
+  grpc:
+    addr: ":9000" # gRPC 监听地址
+    timeout: 1s   # 单请求超时时间
+  # 认证中间件（默认关闭）：开启后除白名单外的请求须携带 Authorization: Bearer <token>
+  # token 为内存容器（预置演示 token "test"，永不过期），生产场景应替换为 Redis/OAuth/JWT
+  auth:
+    enabled: false # 热更新立即生效
+    whitelist:     # 精确匹配；以 /** 结尾按前缀匹配；HTTP 填请求路径，gRPC 填 operation，命中任一即放行；热更新立即生效
+      - /v1/ping
+      - /ping.v1.PingService/Ping
+      # 公钥分发接口（加解密协商依赖，须始终可访问）
+      - /v1/crypto/key
+      - /crypto.v1.CryptoService/GetPublicKey
+  # 可信代理 IP/CIDR 列表；热更新立即生效
+  # 为空 = 全信任（默认行为，采信 X-Real-Ip / traceparent 等转发请求头）；
+  # 非空时仅直连对端 IP 命中列表的请求才采信转发头，其余取对端地址或强制生成新 TraceID
+  # trusted_proxies:   # 示例：
+  #   - 10.0.0.0/8
+  #   - 127.0.0.1
+  # 加解密中间件（默认关闭）：HTTP 与 gRPC 完全独立配置（各自密钥环与算法白名单）。
+  # HTTP（v2 header 信封）：信封材料位于请求 header（X-Envelope-*），body 只留密文（POST）或为空（GET），
+  #   响应信封仍封装于 body（JSON，协议见 pkg/crypto）；禁用 none 后所有请求（含 GET）必须携带有效信封 header；
+  # gRPC（body 信封）：请求/响应体整体封装为 JSON 信封（请求恒有消息体，无 GET 缺口）。
+  # 密钥经 RSA 公钥分发 + 客户端随机生成，验证顺序：时间戳防重放 → 白名单 → RSA → HMAC 验签 → AES-GCM 解密；
+  # 白名单不含 none 即禁用明文：无信封 header 的明文请求 POST/GET 一律拒绝，
+  # algorithm=none 的已验签明文信封同样拒绝；
+  # plaintext_whitelist 明文白名单：命中条目强制明文（明文放行不受 none 门控，信封请求拒绝，响应保持明文）
+  crypto:
+    # ---------- HTTP 链路独立配置（grpc 子节结构与此完全一致） ----------
+    http:
+      enabled: false # 热更新立即生效
+      # RSA 密钥环（多对密钥，支持轮换）：列表第一个加载成功的为主密钥（公钥签发用），
+      # 其余仅解密（轮换期旧密钥）；全部加载失败时启动随机生成临时密钥（ID ephemeral，重启更换），热更新立即生效
+      # keys 条目：id 为客户端信封 key_id 选钥依据（须唯一），path 读文件或 pem 内联密钥值（path 优先）；
+      # algorithm 与该私钥配对（信封 key_algorithm 必须严格一致，防借壳），缺省 rsa-oaep-sha256；
+      # 当前仅实现 rsa-oaep-sha256，其他算法（如 sm2）可表达但私钥无法加载（跳过并告警），待引入国密库后启用
+      # 注意：以下两把为脚手架演示密钥，生产环境必须全部替换（path 指向真实私钥文件或 pem 配置真实私钥值）
+      keys:
+        - id: k2026         # path 形态：主密钥（公钥签发），私钥文件位于项目根 certs/k2026.pem
+          algorithm: rsa-oaep-sha256
+          path: certs/k2026.pem
+        - id: k2025         # pem 形态：轮换期旧密钥（仅解密），私钥值内联配置；algorithm 缺省 rsa-oaep-sha256
+          pem: |            # 内联 PEM 私钥值（与 path 二选一）
+            -----BEGIN RSA PRIVATE KEY-----
+            MIIEowIBAAKCAQEAtQQiERDStfAAjSPWU9emD2ZMBQ42WH9poRwrK1IexIJtslyr
+            EsFX6DZCP75EgBZjoLSnnbMX2OdYtZ0ZpFba+Q6njghR3MvYDXuMHljPYAng+ZJE
+            g7htyU9rSWB6xD0LVkaVBqb7Cmr2dnpzIPtsPmGp0x4ZMCY4hjKMcVI03uJdkVYe
+            RFvqyFveTSsfcDoFQoiENOIZ2ilXo1HM4kzQCX5xrtcZ1o0vnPxk0KTYuVQAEDAR
+            5gtKpeN2xta8AsCkisc34HSLZQ1qHnpvi/XgT3wpYhMNV6suXYOaZp8eNmZmqCa6
+            uSokFDf5H5GokunNwe/uSAeaywiTyUIoV83HdwIDAQABAoIBACgBZdYHtcnn5PdM
+            eE3HVzgID7z+Sxx77EhjBVdpqssbWEsXF+fpOxhjBXk4/8KfMB2QT4sWzapuVris
+            o8IiP/rTNky5of3+Px2btHfwgMRk6oe9v86sr/bRypBI9ljwdNT4fG8f8FN5GEdP
+            AKrFZkLTKskx2bc+ezeNbGSPGog3d/YthPaTlTLEoKjBQ8oL8Hn8DaShhFRCA8Lw
+            ALgbb2K19rCp6PH6KjeG3jjlNhx8YOKUKE4g5lLBrUJ3v1UqKajPV97V3afaWFM7
+            0Hdp/JlZ+oqIfD+qhGqug3cTuch2fkv54zXduqGTXa/50c3YYSHFqqohdrBSiNVj
+            u7E930ECgYEA2Y92ZpBMFfFY32zIjBzhSrhBGqC0Et0l5+cR+X5MVLhGmb/wEbhS
+            ZgvH6LJBP/3Zv+2DUMmG8COC4sOE4MHLrxRWm4G0tKnQjq7otPFgSR7goh0ARgba
+            xaMPdU9HsZtTnIlbgvMw0HNVykSwl5OxO3s6R3qcR+Z0wmbd+cdqzW8CgYEA1P+6
+            DOTDexTpV5Q1Y6/TRo9uO4q4lGzRPXOlWusInvtvz+XXqWJB7KywCQaAvfXmv7HA
+            JUBE7cffw82AD8RJ44X50zGc56swaTrBPmZdhrqQ2tOegDCrAg15DkxPIyV/HzKo
+            KmpnCtIyKAJEXdo0+9yuyTx8EJ3bak6V70V9MnkCgYAS3ZjjzfF7GaGeRj2hwMNc
+            ilvC5lqXJCwsTuJFI0mVMyGUJYu4zaX/iVf9eq+jz+x48yym7cLQwhOQfGniX4u9
+            E+NqurWj0PHv3YT6Y8/4pz/NbvxeFiwUZU5q2sQZx6FZeqO/2DzMZqPy1UAG9Nyy
+            jr4AAsbYiUhoryjihwNg6wKBgQDAChDkrxzQS/pWS/oW9t+2Lntkk533tGSy0yGy
+            51XOgUQ+XSwkO8LUcJ4GhSZuHtb83nYvH9MFz7+f+hgMHx2/VXv5PjIJbf8n4SF5
+            8TFB19PieAnf6gFEyIDss0Bmn9gNeM7F70kYKIuwJtsdAy/iJQYxyabSFIFPR6tH
+            H4/RgQKBgCoiu4sQ8E20GJZ+eEsJ/sDTi/TRy+LdMLpwdKTPn++djJB2oYWR2tIx
+            PyXAOlm65O1EQTY2ekT/w+qjOX7G+PBz+LdE1aurH69c8W3ZQf60DUAc8IP774lW
+            tKIvBTXkfDr2tUoAWF8YSWdplfKBVX/1Fv/hvtIdP+kSjmY/55mu
+            -----END RSA PRIVATE KEY-----
+      replay_window: 300s                          # 时间戳防重放窗口；热更新立即生效
+      asymmetric_algorithms: ["rsa-oaep-sha256"] # 允许的非对称算法；为空用默认；全禁等于该链路协商通道关闭；热更新立即生效
+      algorithms: ["aes-256-gcm", "none"]        # 允许的对称算法；为空用默认；不含 none 即禁明文；热更新立即生效
+      # 明文白名单：以 /** 结尾按前缀匹配（命中前缀及其 / 子路径），其余精确匹配，填请求路径；热更新立即生效
+      # 公钥分发接口（明文协商通道，禁 none 后仍可明文访问；白名单路径上的信封请求拒绝）；
+      # 体验页（明文调试工具）；生产移除体验页时一并删除该条目
+      plaintext_whitelist:
+        - /v1/crypto/key
+        - /playground/**
+    # ---------- gRPC 链路独立配置（结构与 http 子节完全一致） ----------
+    grpc:
+      enabled: false # 热更新立即生效
+      replay_window: 300s
+      # 明文白名单填 operation；gRPC 请求恒有消息体，禁 none 后空请求也须白名单放行
+      # 默认放行公钥分发接口（加解密协商依赖，否则协商死锁）
+      plaintext_whitelist:
+        - /crypto.v1.CryptoService/GetPublicKey
+      # keys: ... / asymmetric_algorithms: ... / algorithms: ...
+
+# 后台定时任务（输出间隔支持热更新，background 组件订阅该节）
+background:
+  interval: 5s    # 日志输出间隔；热更新立即生效
+
+# 日志配置（zap 实现），支持多实例：每个配置节构建一个独立实例，
+# 新增节时需在 conf.proto 的 Bootstrap 中登记并重新生成，同时在业务代码中适配
+log:
+  level: ${LOG_LEVEL:info}   # 日志级别：debug/info/warn/error；热更新立即生效；可用环境变量 GO_TEMPLATE_LOG_LEVEL 覆盖
+  format: json               # 文件输出格式：json 或 text；热更新立即生效
+  path: logs/go_template.log # 日志文件路径；为空时仅输出到控制台（须开启 to_console）；热更新立即生效
+  max_size: 200              # 单个日志文件达到该大小（MB）后轮转；热更新立即生效
+  max_age: 60                # 轮转日志保留天数；热更新立即生效
+  max_backups: 60            # 最多保留的轮转日志文件数；热更新立即生效
+  compress: true             # 是否压缩轮转后的日志文件；热更新立即生效
+  to_console: true           # 是否同时输出到标准输出；热更新立即生效
+  console_format: text       # 控制台输出格式：json 或 text；为空跟随 format；热更新立即生效
+
+# 第二个日志实例（多实例示例：data_log，可按需调整）
+data_log:
+  level: info
+  format: json
+  console_format: text
+  path: logs/data_log.log
+  max_size: 200
+  max_age: 60
+  max_backups: 60
+  compress: true
+  to_console: false

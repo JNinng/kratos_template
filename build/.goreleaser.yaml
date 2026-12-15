@@ -1,0 +1,66 @@
+# This is an example .goreleaser.yml file with some sensible defaults.
+# Make sure to check the documentation at https://goreleaser.com
+
+version: 2
+
+before:
+  hooks:
+    # You may remove this if you don't use go modules.
+    - go mod tidy
+    # 复制配置和部署脚本到本目录，供 archives.files 打进压缩包（yaml 保持 configs/ 结构，与 dockerfile COPY 路径一致）
+    - >-
+      {{ if eq .Env.OS "Windows_NT" }}cmd /c if not exist configs mkdir configs{{ else }}mkdir -p configs{{ end }}
+    - >-
+      {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\configs\go_template.yaml configs\go_template.yaml{{ else }}cp ../configs/go_template.yaml configs/{{ end }}
+    - >-
+      {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\server.sh .{{ else }}cp ../server.sh .{{ end }}
+    - >-
+      {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\docker-compose.yml .{{ else }}cp ../docker-compose.yml .{{ end }}
+    - >-
+      {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\dockerfile .{{ else }}cp ../dockerfile .{{ end }}
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      # - darwin
+    goarch:
+      - amd64
+      - arm64
+    main: ../cmd/app
+    binary: go_template
+    ldflags:
+      - -s -w
+      - -X go_template/pkg/version.Version={{.Version}}
+      - -X go_template/pkg/version.Commit={{.FullCommit}}
+      - -X go_template/pkg/version.Date={{.CommitDate}}
+
+archives:
+  - formats: [tar.gz]
+    # 把配置和部署脚本打进压缩包（yaml 位于 configs/ 子目录，与 dockerfile COPY 路径一致）
+    files:
+      - configs/go_template.yaml
+      - server.sh
+      - docker-compose.yml
+      - dockerfile
+    # this name template makes the OS and Arch compatible with the results of `uname`.
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+      {{- if .Arm }}v{{ .Arm }}{{ end }}
+    # use zip for windows archives
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"

@@ -1,0 +1,7 @@
+.vscode
+.idea
+/logs/*
+certs/*
+!certs/k2026.pem
+
+*.exe
