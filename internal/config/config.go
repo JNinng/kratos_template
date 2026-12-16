@@ -1,7 +1,7 @@
 // Package config 提供配置加载、代码内默认值、${} 占位符展开与文件热更新。
 //
 // 基于 kratos config 实现，配置目标为 internal/conf 的 proto 定义（conf.Bootstrap）：
-//   - 代码内默认值（defaultConfig）、配置文件（yaml）与 GO_TEMPLATE_ 前缀
+//   - 代码内默认值（defaultConfig）、配置文件（yaml）与 KRATOS_TEMPLATE_ 前缀
 //     环境变量按声明顺序合并为配置树，后者按 key 覆盖前者：yaml 未写的键
 //     使用代码内默认值，显式写出的值（含零值）覆盖默认值
 //   - 值中的 ${name:default} 占位符按「配置树内 -> 环境变量 -> 默认值」展开，
@@ -27,13 +27,13 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"go_template/internal/conf"
-	"go_template/internal/logger"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/logger"
 )
 
-// EnvPrefix 环境变量统一前缀：GO_TEMPLATE_LOG_LEVEL 会被映射为配置树顶层键
+// EnvPrefix 环境变量统一前缀：KRATOS_TEMPLATE_LOG_LEVEL 会被映射为配置树顶层键
 // LOG_LEVEL，供占位符 ${LOG_LEVEL:info} 引用。
-const EnvPrefix = "GO_TEMPLATE"
+const EnvPrefix = "KRATOS_TEMPLATE"
 
 // protojsonNames 默认值序列化选项：UseProtoNames 输出 proto 原始字段名
 // （snake_case，如 data_log / max_size），与 yaml 配置键一致，
@@ -44,7 +44,7 @@ var protojsonNames = protojson.MarshalOptions{UseProtoNames: true}
 // yaml 与环境变量按 key 覆盖，显式写出的零值即生效，无需区分"未设置"。
 var defaultConfig = &conf.Bootstrap{
 	App: &conf.App{
-		Name: "go_template",
+		Name: "kratos_template_name",
 	},
 	Server: &conf.Server{
 		Http: &conf.Server_HTTP{
@@ -79,7 +79,7 @@ var defaultConfig = &conf.Bootstrap{
 	Log: &conf.Log{
 		Level:         "${LOG_LEVEL:info}",
 		Format:        "json",
-		Path:          "logs/go_template.log",
+		Path:          "logs/kratos_template_name.log",
 		MaxSize:       200,
 		MaxAge:        60,
 		MaxBackups:    60,

@@ -12,7 +12,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"gopkg.in/natefinch/lumberjack.v2"
 
-	"go_template/internal/conf"
+	"kratos_template/internal/conf"
 )
 
 // parseLevel 解析日志级别，空串默认 info。

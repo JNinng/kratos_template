@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"go_template/internal/app"
+	"kratos_template/internal/app"
 )
 
 func main() {

@@ -4,9 +4,9 @@ package ping.v1;
 
 import "google/api/annotations.proto";
 
-option go_package = "go_template/api/ping/v1;v1";
+option go_package = "kratos_template/api/ping/v1;v1";
 option java_multiple_files = true;
-option java_package = "com.go_template.api.ping.v1";
+option java_package = "com.kratos_template_name.api.ping.v1";
 option java_outer_classname = "PingProto";
 
 // PingService 提供健康检查接口，作为模板的标准 API 定义示例：

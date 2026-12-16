@@ -10,12 +10,12 @@ import (
 	"github.com/go-kratos/kratos/v3"
 	"github.com/google/wire"
 
-	"go_template/internal/app"
-	"go_template/internal/conf"
-	"go_template/internal/config"
-	"go_template/internal/middleware"
-	"go_template/internal/server"
-	"go_template/internal/service"
+	"kratos_template/internal/app"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/config"
+	"kratos_template/internal/middleware"
+	"kratos_template/internal/server"
+	"kratos_template/internal/service"
 )
 
 // wireApp init kratos application.

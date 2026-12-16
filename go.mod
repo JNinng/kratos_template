@@ -1,4 +1,4 @@
-module go_template
+module kratos_template
 
 go 1.26.8
 

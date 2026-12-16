@@ -6,7 +6,7 @@
 //
 // 包级日志实例与配置节的对应关系（新增实例时需在代码中显式适配）：
 //   - Log 对应配置节 log
-//   - data_log 为独立包 go_template/internal/datalog
+//   - data_log 为独立包 kratos_template/internal/datalog
 package logger
 
 import (
@@ -23,7 +23,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/protobuf/proto"
 
-	"go_template/internal/conf"
+	"kratos_template/internal/conf"
 )
 
 // Log 主日志原始实例，对应配置节 log；供 With 派生、AsSlog 桥接等使用。

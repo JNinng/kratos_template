@@ -115,8 +115,8 @@ const file_ping_v1_ping_proto_rawDesc = "" +
 	"\amessage\x18\x01 \x01(\tR\amessage2Q\n" +
 	"\vPingService\x12B\n" +
 	"\x04Ping\x12\x14.ping.v1.PingRequest\x1a\x12.ping.v1.PingReply\"\x10\x82\xd3\xe4\x93\x02\n" +
-	"\x12\b/v1/pingBF\n" +
-	"\x1bcom.go_template.api.ping.v1B\tPingProtoP\x01Z\x1ago_template/api/ping/v1;v1b\x06proto3"
+	"\x12\b/v1/pingBS\n" +
+	"$com.kratos_template_name.api.ping.v1B\tPingProtoP\x01Z\x1ekratos_template/api/ping/v1;v1b\x06proto3"
 
 var (
 	file_ping_v1_ping_proto_rawDescOnce sync.Once

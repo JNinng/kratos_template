@@ -9,8 +9,8 @@ import (
 	kerrors "github.com/go-kratos/kratos/v3/errors"
 	http "github.com/go-kratos/kratos/v3/transport/http"
 
-	"go_template/internal/middleware"
-	"go_template/pkg/crypto"
+	"kratos_template/internal/middleware"
+	"kratos_template/pkg/crypto"
 )
 
 // playgroundHTML 加解密体验页（go:embed 内嵌，单文件无外部依赖）。

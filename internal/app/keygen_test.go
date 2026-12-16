@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"testing"
 
-	"go_template/pkg/crypto"
+	"kratos_template/pkg/crypto"
 )
 
 // keygenFilenameRe keygen 文件名格式：算法名_200601021504_随机8位.pem。

@@ -6,3 +6,4 @@ certs/*
 !certs/k2026.pem
 
 *.exe
+kratos_template_name

@@ -8,7 +8,7 @@
 
 1. 代码内默认值（[defaultConfig](config.go)：经 protojson `UseProtoNames` 序列化注入，键名为 proto 原始字段名 snake_case，与 yaml 键一致）
 2. 配置文件 yaml（`--conf` 指定，结构与 conf.proto 一一对应）
-3. 环境变量（`GO_TEMPLATE_` 前缀）
+3. 环境变量（`KRATOS_TEMPLATE_` 前缀）
 
 显式写出的零值（含空值）即生效，不会被默认值覆盖。值支持 `${name:default}` 占位符，按「配置树内键 → 环境变量 → 默认值」展开，均缺失替换为空串。
 
@@ -32,4 +32,4 @@
 
 ## 新增配置字段
 
-conf.proto 的 `Bootstrap` 登记字段 → `make config` → 同步 [defaultConfig](config.go) 与 [configs/go_template.yaml](../../configs/go_template.yaml)（根 README 有同款步骤）。新增顶层配置节后，同步更新 [watchKeys](config.go)（监听键）与 [sectionOf](config.go)（变化定位）。
+conf.proto 的 `Bootstrap` 登记字段 → `make config` → 同步 [defaultConfig](config.go) 与 [configs/kratos_template_name.yaml](../../configs/kratos_template_name.yaml)（根 README 有同款步骤）。新增顶层配置节后，同步更新 [watchKeys](config.go)（监听键）与 [sectionOf](config.go)（变化定位）。

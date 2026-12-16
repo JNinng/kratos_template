@@ -4,6 +4,6 @@ configs/
 
 docker-compose.yml
 dockerfile
-go_template.yaml
+kratos_template_name.yaml
 server.sh
 LICENSE

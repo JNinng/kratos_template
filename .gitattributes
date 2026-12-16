@@ -12,12 +12,14 @@
 
 # 源码与配置类统一 LF
 *.go text eol=lf
+*.proto text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
 *.json text eol=lf
 *.mod text eol=lf
 *.sum text eol=lf
 dockerfile text eol=lf
+Makefile text eol=lf
 
 # 二进制文件不做任何转换
 *.png binary

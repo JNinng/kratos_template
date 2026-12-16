@@ -16,13 +16,13 @@ import (
 	"github.com/spf13/cobra"
 	"go.uber.org/zap"
 
-	"go_template/internal/conf"
-	"go_template/internal/config"
-	"go_template/internal/datalog"
-	"go_template/internal/logger"
-	"go_template/internal/server"
-	"go_template/pkg/id"
-	"go_template/pkg/version"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/config"
+	"kratos_template/internal/datalog"
+	"kratos_template/internal/logger"
+	"kratos_template/internal/server"
+	"kratos_template/pkg/id"
+	"kratos_template/pkg/version"
 )
 
 // flagconf 配置文件路径。
@@ -30,13 +30,13 @@ var flagconf string
 
 // rootCmd 根命令：不带子命令时直接启动服务，与原 flag 启动方式行为一致。
 var rootCmd = &cobra.Command{
-	Use:          "go_template",
-	Short:        "go_template 服务",
+	Use:          "kratos_template_name",
+	Short:        "kratos_template_name 服务",
 	SilenceUsage: true, // 运行期错误（如配置加载失败）不需要打印用法
 }
 
 func init() {
-	rootCmd.Flags().StringVar(&flagconf, "conf", "configs/go_template.yaml", "配置路径")
+	rootCmd.Flags().StringVar(&flagconf, "conf", "configs/kratos_template_name.yaml", "配置路径")
 	rootCmd.AddCommand(versionCmd, keygenCmd)
 }
 

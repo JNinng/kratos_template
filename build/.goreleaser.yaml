@@ -3,6 +3,8 @@
 
 version: 2
 
+project_name: kratos_template_name
+
 before:
   hooks:
     # You may remove this if you don't use go modules.
@@ -11,7 +13,7 @@ before:
     - >-
       {{ if eq .Env.OS "Windows_NT" }}cmd /c if not exist configs mkdir configs{{ else }}mkdir -p configs{{ end }}
     - >-
-      {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\configs\go_template.yaml configs\go_template.yaml{{ else }}cp ../configs/go_template.yaml configs/{{ end }}
+      {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\configs\kratos_template_name.yaml configs\kratos_template_name.yaml{{ else }}cp ../configs/kratos_template_name.yaml configs/{{ end }}
     - >-
       {{ if eq .Env.OS "Windows_NT" }}cmd /c copy /Y ..\server.sh .{{ else }}cp ../server.sh .{{ end }}
     - >-
@@ -32,18 +34,18 @@ builds:
       - amd64
       - arm64
     main: ../cmd/app
-    binary: go_template
+    binary: kratos_template_name
     ldflags:
       - -s -w
-      - -X go_template/pkg/version.Version={{.Version}}
-      - -X go_template/pkg/version.Commit={{.FullCommit}}
-      - -X go_template/pkg/version.Date={{.CommitDate}}
+      - -X kratos_template/pkg/version.Version={{.Version}}
+      - -X kratos_template/pkg/version.Commit={{.FullCommit}}
+      - -X kratos_template/pkg/version.Date={{.CommitDate}}
 
 archives:
   - formats: [tar.gz]
     # 把配置和部署脚本打进压缩包（yaml 位于 configs/ 子目录，与 dockerfile COPY 路径一致）
     files:
-      - configs/go_template.yaml
+      - configs/kratos_template_name.yaml
       - server.sh
       - docker-compose.yml
       - dockerfile

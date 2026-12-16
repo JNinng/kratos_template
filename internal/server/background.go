@@ -8,9 +8,9 @@ import (
 
 	"go.uber.org/zap"
 
-	"go_template/internal/conf"
-	"go_template/internal/config"
-	"go_template/internal/logger"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/config"
+	"kratos_template/internal/logger"
 )
 
 // BackgroundInterval 后台任务输出日志的默认间隔（与 config 默认配置的

@@ -16,7 +16,7 @@ import (
 	"net/http"
 	"slices"
 
-	"go_template/pkg/crypto"
+	"kratos_template/pkg/crypto"
 )
 
 // EncryptAsymmetric 体验页：用配置密钥环中指定条目的公钥加密明文

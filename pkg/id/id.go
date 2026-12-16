@@ -3,7 +3,7 @@ package id
 import (
 	"encoding/binary"
 	"fmt"
-	"go_template/pkg/ip"
+	"kratos_template/pkg/ip"
 	"math/rand/v2"
 	"os"
 

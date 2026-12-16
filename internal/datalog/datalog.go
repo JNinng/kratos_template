@@ -18,8 +18,8 @@ import (
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/protobuf/proto"
 
-	"go_template/internal/conf"
-	"go_template/internal/logger"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/logger"
 )
 
 // Log 数据日志原始实例，对应配置节 data_log；供 With 派生等使用。

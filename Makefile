@@ -25,10 +25,20 @@ config:
 api:
 	buf generate --template buf.gen.yaml
 
+.PHONY: run
+# run app (args: make run ARGS="version")
+run:
+	go run ./cmd/app $(ARGS)
+
+.PHONY: new
+# scaffold new project from this template (args: make new NAME=my_project)
+new:
+	go run ./tools/scaffold -name $(NAME)
+
 .PHONY: build
 # build
 build:
-	go build -ldflags "-X go_template/pkg/version.Version=$(VERSION) -X go_template/pkg/version.Commit=$(COMMIT) -X go_template/pkg/version.Date=$(DATE)" -o ./bin/ ./...
+	go build -ldflags "-X kratos_template/pkg/version.Version=$(VERSION) -X kratos_template/pkg/version.Commit=$(COMMIT) -X kratos_template/pkg/version.Date=$(DATE)" -o kratos_template_name ./cmd/app
 
 .PHONY: release
 # release build (goreleaser, output to build/dist/)

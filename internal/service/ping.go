@@ -6,9 +6,9 @@ package service
 import (
 	"context"
 
-	v1 "go_template/api/ping/v1"
+	v1 "kratos_template/api/ping/v1"
 
-	"go_template/internal/logger"
+	"kratos_template/internal/logger"
 )
 
 // PingService 健康检查服务。

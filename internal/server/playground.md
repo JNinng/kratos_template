@@ -21,4 +21,4 @@
 ## 生产关闭
 
 1. 移除 [registerPlayground](playground.go) 的注册调用（internal/server/http.go）
-2. 删除默认白名单条目 `/playground/**`（[configs/go_template.yaml](../../configs/go_template.yaml) 与 [internal/config](../config/config.go) 的 `defaultConfig` 两处）
+2. 删除默认白名单条目 `/playground/**`（[configs/kratos_template_name.yaml](../../configs/kratos_template_name.yaml) 与 [internal/config](../config/config.go) 的 `defaultConfig` 两处）

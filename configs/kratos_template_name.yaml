@@ -1,10 +1,10 @@
 # 支持占位符语法 ${name:default}：
 #   - ${app.name}        引用配置文件内其他键（按 . 分层路径）
-#   - ${LOG_LEVEL:info}  引用环境变量 GO_TEMPLATE_LOG_LEVEL，未设置时使用默认值
+#   - ${LOG_LEVEL:info}  引用环境变量 KRATOS_TEMPLATE_LOG_LEVEL，未设置时使用默认值
 # 占位符无法解析时替换为空串
 # 配置结构与 internal/conf/conf.proto 一一对应，修改字段后执行 make config 重新生成
 app:
-  name: go_template
+  name: kratos_template_name
 
 server:
   http:
@@ -112,9 +112,9 @@ background:
 # 日志配置（zap 实现），支持多实例：每个配置节构建一个独立实例，
 # 新增节时需在 conf.proto 的 Bootstrap 中登记并重新生成，同时在业务代码中适配
 log:
-  level: ${LOG_LEVEL:info}   # 日志级别：debug/info/warn/error；热更新立即生效；可用环境变量 GO_TEMPLATE_LOG_LEVEL 覆盖
+  level: ${LOG_LEVEL:info}   # 日志级别：debug/info/warn/error；热更新立即生效；可用环境变量 KRATOS_TEMPLATE_LOG_LEVEL 覆盖
   format: json               # 文件输出格式：json 或 text；热更新立即生效
-  path: logs/go_template.log # 日志文件路径；为空时仅输出到控制台（须开启 to_console）；热更新立即生效
+  path: logs/kratos_template_name.log # 日志文件路径；为空时仅输出到控制台（须开启 to_console）；热更新立即生效
   max_size: 200              # 单个日志文件达到该大小（MB）后轮转；热更新立即生效
   max_age: 60                # 轮转日志保留天数；热更新立即生效
   max_backups: 60            # 最多保留的轮转日志文件数；热更新立即生效

@@ -104,8 +104,8 @@ const file_error_v1_error_reason_proto_rawDesc = "" +
 	"\tFORBIDDEN\x10\x03\x12\r\n" +
 	"\tNOT_FOUND\x10\x04\x12\f\n" +
 	"\bCONFLICT\x10\x05\x12\f\n" +
-	"\bINTERNAL\x10\x06BO\n" +
-	"\x1ccom.go_template.api.error.v1B\x10ErrorReasonProtoP\x01Z\x1bgo_template/api/error/v1;v1b\x06proto3"
+	"\bINTERNAL\x10\x06B\\\n" +
+	"%com.kratos_template_name.api.error.v1B\x10ErrorReasonProtoP\x01Z\x1fkratos_template/api/error/v1;v1b\x06proto3"
 
 var (
 	file_error_v1_error_reason_proto_rawDescOnce sync.Once

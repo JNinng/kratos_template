@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-package go_template.api;
+package kratos_template_name.api;
 
-option go_package = "go_template/internal/conf;conf";
+option go_package = "kratos_template/internal/conf;conf";
 
 import "google/protobuf/duration.proto";
 

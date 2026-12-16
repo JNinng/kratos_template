@@ -3,11 +3,11 @@ package server
 import (
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 
-	cryptov1 "go_template/api/crypto/v1"
-	v1 "go_template/api/ping/v1"
-	"go_template/internal/conf"
-	"go_template/internal/middleware"
-	"go_template/internal/service"
+	cryptov1 "kratos_template/api/crypto/v1"
+	v1 "kratos_template/api/ping/v1"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/middleware"
+	"kratos_template/internal/service"
 )
 
 // NewGRPCServer 创建 kratos gRPC 服务器并注册服务，

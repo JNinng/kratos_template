@@ -8,7 +8,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 
-	"go_template/pkg/id"
+	"kratos_template/pkg/id"
 )
 
 const (

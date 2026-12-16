@@ -7,7 +7,7 @@ package errors
 import (
 	"fmt"
 
-	v1 "go_template/api/error/v1"
+	v1 "kratos_template/api/error/v1"
 
 	kratoserrors "github.com/go-kratos/kratos/v3/errors"
 )

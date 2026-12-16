@@ -1,13 +1,15 @@
 services:
-  go_template:
+  kratos_template_name:
     build:
       context: .
       dockerfile: dockerfile
-    image: go_template:latest
-    container_name: go_template
+    image: kratos_template_name:latest
+    container_name: kratos_template_name
     ports:
       - "8080:8080" # HTTP
       - "9000:9000" # gRPC
     volumes:
-      - ./data/go_template/go_template.yaml:/app/configs/go_template.yaml
-      - ./data/logs/go_template:/app/logs
+      # 容器以 uid/gid 1000 运行；Linux 宿主机需先对齐属主：chown -R 1000:1000 ./data
+      # （Windows/macOS 的 Docker Desktop 无此要求）
+      - ./data/kratos_template_name/kratos_template_name.yaml:/app/configs/kratos_template_name.yaml
+      - ./data/logs/kratos_template_name:/app/logs

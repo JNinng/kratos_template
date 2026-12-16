@@ -12,11 +12,11 @@ import (
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 
-	"go_template/internal/conf"
-	"go_template/internal/config"
-	"go_template/internal/errors"
-	"go_template/internal/logger"
-	"go_template/pkg/safe"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/config"
+	"kratos_template/internal/errors"
+	"kratos_template/internal/logger"
+	"kratos_template/pkg/safe"
 )
 
 // ProviderSet wire 依赖注入集合。

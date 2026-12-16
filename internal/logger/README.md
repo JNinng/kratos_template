@@ -6,7 +6,7 @@ zap 日志封装：由配置独立构建日志实例（支持任意多实例，[
 
 | 实例 | 包 | 配置节 | 默认输出 |
 |------|-----|--------|----------|
-| 主日志 | 本包（`logger.Info` 等） | `log` | 控制台 + logs/go_template.log |
+| 主日志 | 本包（`logger.Info` 等） | `log` | 控制台 + logs/kratos_template_name.log |
 | 数据日志 | [internal/datalog](../datalog/datalog.go)（`datalog.Info` 等） | `data_log` | 仅 logs/data_log.log |
 
 两个实例包的 API 完全同构（`Debug/Info/Warn/Error` ± `Ctx` 变体），实例构建复用本包的 `New`。新增实例：conf.proto 的 `Bootstrap` 登记配置节并 `make config`，再新建包适配（参照 datalog），不做注册表泛化。

@@ -252,8 +252,8 @@ const file_crypto_v1_crypto_proto_rawDesc = "" +
 	"\x04http\x18\x01 \x01(\v2\x17.crypto.v1.CryptoKeySetR\x04http\x12+\n" +
 	"\x04grpc\x18\x02 \x01(\v2\x17.crypto.v1.CryptoKeySetR\x04grpc2u\n" +
 	"\rCryptoService\x12d\n" +
-	"\fGetPublicKey\x12\x1e.crypto.v1.GetPublicKeyRequest\x1a\x1c.crypto.v1.GetPublicKeyReply\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/crypto/keyBL\n" +
-	"\x1dcom.go_template.api.crypto.v1B\vCryptoProtoP\x01Z\x1cgo_template/api/crypto/v1;v1b\x06proto3"
+	"\fGetPublicKey\x12\x1e.crypto.v1.GetPublicKeyRequest\x1a\x1c.crypto.v1.GetPublicKeyReply\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/crypto/keyBY\n" +
+	"&com.kratos_template_name.api.crypto.v1B\vCryptoProtoP\x01Z kratos_template/api/crypto/v1;v1b\x06proto3"
 
 var (
 	file_crypto_v1_crypto_proto_rawDescOnce sync.Once

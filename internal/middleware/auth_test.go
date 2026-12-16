@@ -9,8 +9,8 @@ import (
 
 	"github.com/go-kratos/kratos/v3/transport"
 
-	"go_template/internal/conf"
-	apperrors "go_template/internal/errors"
+	"kratos_template/internal/conf"
+	apperrors "kratos_template/internal/errors"
 )
 
 func TestNewAuthState(t *testing.T) {

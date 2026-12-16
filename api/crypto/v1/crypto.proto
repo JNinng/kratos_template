@@ -4,9 +4,9 @@ package crypto.v1;
 
 import "google/api/annotations.proto";
 
-option go_package = "go_template/api/crypto/v1;v1";
+option go_package = "kratos_template/api/crypto/v1;v1";
 option java_multiple_files = true;
-option java_package = "com.go_template.api.crypto.v1";
+option java_package = "com.kratos_template_name.api.crypto.v1";
 option java_outer_classname = "CryptoProto";
 
 // CryptoService 提供加解密协商的公钥分发接口（明文访问，须加入认证白名单）。

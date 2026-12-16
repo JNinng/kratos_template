@@ -8,7 +8,7 @@ import (
 	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"go.uber.org/zap"
 
-	"go_template/internal/logger"
+	"kratos_template/internal/logger"
 )
 
 // Recovery 统一异常捕获中间件（基于 kratos recovery，HTTP 与 gRPC 共用）：

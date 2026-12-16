@@ -10,7 +10,7 @@ import (
 	khttp "github.com/go-kratos/kratos/v3/transport/http"
 	"go.uber.org/zap"
 
-	"go_template/internal/logger"
+	"kratos_template/internal/logger"
 )
 
 // AccessLog 访问日志中间件（HTTP 与 gRPC 共用，消息名按协议区分

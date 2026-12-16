@@ -11,8 +11,8 @@ import (
 
 	khttp "github.com/go-kratos/kratos/v3/transport/http"
 
-	"go_template/internal/conf"
-	"go_template/internal/config"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/config"
 )
 
 // trustedProxyState 编译后的可信代理状态：原始配置快照（proto.Equal 判变）

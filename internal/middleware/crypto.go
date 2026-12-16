@@ -26,10 +26,10 @@ import (
 	enc "github.com/go-kratos/kratos/v3/encoding"
 	kratosprotojson "github.com/go-kratos/kratos/v3/encoding/protojson"
 
-	"go_template/internal/conf"
-	"go_template/internal/config"
-	"go_template/internal/logger"
-	"go_template/pkg/crypto"
+	"kratos_template/internal/conf"
+	"kratos_template/internal/config"
+	"kratos_template/internal/logger"
+	"kratos_template/pkg/crypto"
 )
 
 // defaultReplayWindow 防重放窗口默认值。

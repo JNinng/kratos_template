@@ -3,10 +3,10 @@ package service
 import (
 	"context"
 
-	v1 "go_template/api/crypto/v1"
+	v1 "kratos_template/api/crypto/v1"
 
-	"go_template/internal/errors"
-	"go_template/internal/middleware"
+	"kratos_template/internal/errors"
+	"kratos_template/internal/middleware"
 )
 
 // CryptoService 公钥分发服务：加解密协商的第一步，客户端用返回的公钥

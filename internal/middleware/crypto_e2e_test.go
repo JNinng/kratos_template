@@ -22,9 +22,9 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	pingv1 "go_template/api/ping/v1"
-	"go_template/internal/conf"
-	"go_template/pkg/crypto"
+	pingv1 "kratos_template/api/ping/v1"
+	"kratos_template/internal/conf"
+	"kratos_template/pkg/crypto"
 )
 
 // ---------- HTTP 端到端 ----------

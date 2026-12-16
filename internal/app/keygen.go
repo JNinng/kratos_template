@@ -15,7 +15,7 @@ import (
 	"github.com/AlecAivazis/survey/v2"
 	"github.com/spf13/cobra"
 
-	"go_template/pkg/crypto"
+	"kratos_template/pkg/crypto"
 )
 
 // supportedAlgorithms 代码中支持的私钥生成算法能力（pkg/crypto 能力清单，

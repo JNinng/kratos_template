@@ -4,7 +4,7 @@ package server
 import (
 	"github.com/google/wire"
 
-	"go_template/internal/config"
+	"kratos_template/internal/config"
 )
 
 // ProviderSet is server providers.

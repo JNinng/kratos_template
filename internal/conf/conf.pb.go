@@ -819,26 +819,26 @@ var File_conf_conf_proto protoreflect.FileDescriptor
 
 const file_conf_conf_proto_rawDesc = "" +
 	"\n" +
-	"\x0fconf/conf.proto\x12\x0fgo_template.api\x1a\x1egoogle/protobuf/duration.proto\"\xfa\x01\n" +
-	"\tBootstrap\x12&\n" +
-	"\x03app\x18\x01 \x01(\v2\x14.go_template.api.AppR\x03app\x12/\n" +
-	"\x06server\x18\x02 \x01(\v2\x17.go_template.api.ServerR\x06server\x12;\n" +
+	"\x0fconf/conf.proto\x12\x18kratos_template_name.api\x1a\x1egoogle/protobuf/duration.proto\"\xa7\x02\n" +
+	"\tBootstrap\x12/\n" +
+	"\x03app\x18\x01 \x01(\v2\x1d.kratos_template_name.api.AppR\x03app\x128\n" +
+	"\x06server\x18\x02 \x01(\v2 .kratos_template_name.api.ServerR\x06server\x12D\n" +
 	"\n" +
-	"background\x18\x03 \x01(\v2\x1b.go_template.api.BackgroundR\n" +
-	"background\x12&\n" +
-	"\x03log\x18\x04 \x01(\v2\x14.go_template.api.LogR\x03log\x12/\n" +
-	"\bdata_log\x18\x05 \x01(\v2\x14.go_template.api.LogR\adataLog\"C\n" +
+	"background\x18\x03 \x01(\v2$.kratos_template_name.api.BackgroundR\n" +
+	"background\x12/\n" +
+	"\x03log\x18\x04 \x01(\v2\x1d.kratos_template_name.api.LogR\x03log\x128\n" +
+	"\bdata_log\x18\x05 \x01(\v2\x1d.kratos_template_name.api.LogR\adataLog\"C\n" +
 	"\n" +
 	"Background\x125\n" +
 	"\binterval\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\binterval\"\x19\n" +
 	"\x03App\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"\x9a\b\n" +
-	"\x06Server\x120\n" +
-	"\x04http\x18\x01 \x01(\v2\x1c.go_template.api.Server.HTTPR\x04http\x120\n" +
-	"\x04grpc\x18\x02 \x01(\v2\x1c.go_template.api.Server.GRPCR\x04grpc\x120\n" +
-	"\x04auth\x18\x03 \x01(\v2\x1c.go_template.api.Server.AuthR\x04auth\x12'\n" +
-	"\x0ftrusted_proxies\x18\x04 \x03(\tR\x0etrustedProxies\x126\n" +
-	"\x06crypto\x18\x05 \x01(\v2\x1e.go_template.api.Server.CryptoR\x06crypto\x1ai\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\xd9\b\n" +
+	"\x06Server\x129\n" +
+	"\x04http\x18\x01 \x01(\v2%.kratos_template_name.api.Server.HTTPR\x04http\x129\n" +
+	"\x04grpc\x18\x02 \x01(\v2%.kratos_template_name.api.Server.GRPCR\x04grpc\x129\n" +
+	"\x04auth\x18\x03 \x01(\v2%.kratos_template_name.api.Server.AuthR\x04auth\x12'\n" +
+	"\x0ftrusted_proxies\x18\x04 \x03(\tR\x0etrustedProxies\x12?\n" +
+	"\x06crypto\x18\x05 \x01(\v2'.kratos_template_name.api.Server.CryptoR\x06crypto\x1ai\n" +
 	"\x04HTTP\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +
@@ -849,18 +849,18 @@ const file_conf_conf_proto_rawDesc = "" +
 	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x1a>\n" +
 	"\x04Auth\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1c\n" +
-	"\twhitelist\x18\x02 \x03(\tR\twhitelist\x1a\x82\x04\n" +
-	"\x06Crypto\x12;\n" +
-	"\x04http\x18\x01 \x01(\v2'.go_template.api.Server.Crypto.ProtocolR\x04http\x12;\n" +
-	"\x04grpc\x18\x02 \x01(\v2'.go_template.api.Server.Crypto.ProtocolR\x04grpc\x1aY\n" +
+	"\twhitelist\x18\x02 \x03(\tR\twhitelist\x1a\x9d\x04\n" +
+	"\x06Crypto\x12D\n" +
+	"\x04http\x18\x01 \x01(\v20.kratos_template_name.api.Server.Crypto.ProtocolR\x04http\x12D\n" +
+	"\x04grpc\x18\x02 \x01(\v20.kratos_template_name.api.Server.Crypto.ProtocolR\x04grpc\x1aY\n" +
 	"\x03Key\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x10\n" +
 	"\x03pem\x18\x03 \x01(\tR\x03pem\x12\x1c\n" +
-	"\talgorithm\x18\x04 \x01(\tR\talgorithm\x1a\xa2\x02\n" +
+	"\talgorithm\x18\x04 \x01(\tR\talgorithm\x1a\xab\x02\n" +
 	"\bProtocol\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x126\n" +
-	"\x04keys\x18\x02 \x03(\v2\".go_template.api.Server.Crypto.KeyR\x04keys\x12>\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12?\n" +
+	"\x04keys\x18\x02 \x03(\v2+.kratos_template_name.api.Server.Crypto.KeyR\x04keys\x12>\n" +
 	"\rreplay_window\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\freplayWindow\x123\n" +
 	"\x15asymmetric_algorithms\x18\x04 \x03(\tR\x14asymmetricAlgorithms\x12\x1e\n" +
 	"\n" +
@@ -878,7 +878,7 @@ const file_conf_conf_proto_rawDesc = "" +
 	"\bcompress\x18\a \x01(\bR\bcompress\x12\x1d\n" +
 	"\n" +
 	"to_console\x18\b \x01(\bR\ttoConsole\x12%\n" +
-	"\x0econsole_format\x18\t \x01(\tR\rconsoleFormatB Z\x1ego_template/internal/conf;confb\x06proto3"
+	"\x0econsole_format\x18\t \x01(\tR\rconsoleFormatB$Z\"kratos_template/internal/conf;confb\x06proto3"
 
 var (
 	file_conf_conf_proto_rawDescOnce sync.Once
@@ -894,36 +894,36 @@ func file_conf_conf_proto_rawDescGZIP() []byte {
 
 var file_conf_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_conf_conf_proto_goTypes = []any{
-	(*Bootstrap)(nil),              // 0: go_template.api.Bootstrap
-	(*Background)(nil),             // 1: go_template.api.Background
-	(*App)(nil),                    // 2: go_template.api.App
-	(*Server)(nil),                 // 3: go_template.api.Server
-	(*Log)(nil),                    // 4: go_template.api.Log
-	(*Server_HTTP)(nil),            // 5: go_template.api.Server.HTTP
-	(*Server_GRPC)(nil),            // 6: go_template.api.Server.GRPC
-	(*Server_Auth)(nil),            // 7: go_template.api.Server.Auth
-	(*Server_Crypto)(nil),          // 8: go_template.api.Server.Crypto
-	(*Server_Crypto_Key)(nil),      // 9: go_template.api.Server.Crypto.Key
-	(*Server_Crypto_Protocol)(nil), // 10: go_template.api.Server.Crypto.Protocol
+	(*Bootstrap)(nil),              // 0: kratos_template_name.api.Bootstrap
+	(*Background)(nil),             // 1: kratos_template_name.api.Background
+	(*App)(nil),                    // 2: kratos_template_name.api.App
+	(*Server)(nil),                 // 3: kratos_template_name.api.Server
+	(*Log)(nil),                    // 4: kratos_template_name.api.Log
+	(*Server_HTTP)(nil),            // 5: kratos_template_name.api.Server.HTTP
+	(*Server_GRPC)(nil),            // 6: kratos_template_name.api.Server.GRPC
+	(*Server_Auth)(nil),            // 7: kratos_template_name.api.Server.Auth
+	(*Server_Crypto)(nil),          // 8: kratos_template_name.api.Server.Crypto
+	(*Server_Crypto_Key)(nil),      // 9: kratos_template_name.api.Server.Crypto.Key
+	(*Server_Crypto_Protocol)(nil), // 10: kratos_template_name.api.Server.Crypto.Protocol
 	(*durationpb.Duration)(nil),    // 11: google.protobuf.Duration
 }
 var file_conf_conf_proto_depIdxs = []int32{
-	2,  // 0: go_template.api.Bootstrap.app:type_name -> go_template.api.App
-	3,  // 1: go_template.api.Bootstrap.server:type_name -> go_template.api.Server
-	1,  // 2: go_template.api.Bootstrap.background:type_name -> go_template.api.Background
-	4,  // 3: go_template.api.Bootstrap.log:type_name -> go_template.api.Log
-	4,  // 4: go_template.api.Bootstrap.data_log:type_name -> go_template.api.Log
-	11, // 5: go_template.api.Background.interval:type_name -> google.protobuf.Duration
-	5,  // 6: go_template.api.Server.http:type_name -> go_template.api.Server.HTTP
-	6,  // 7: go_template.api.Server.grpc:type_name -> go_template.api.Server.GRPC
-	7,  // 8: go_template.api.Server.auth:type_name -> go_template.api.Server.Auth
-	8,  // 9: go_template.api.Server.crypto:type_name -> go_template.api.Server.Crypto
-	11, // 10: go_template.api.Server.HTTP.timeout:type_name -> google.protobuf.Duration
-	11, // 11: go_template.api.Server.GRPC.timeout:type_name -> google.protobuf.Duration
-	10, // 12: go_template.api.Server.Crypto.http:type_name -> go_template.api.Server.Crypto.Protocol
-	10, // 13: go_template.api.Server.Crypto.grpc:type_name -> go_template.api.Server.Crypto.Protocol
-	9,  // 14: go_template.api.Server.Crypto.Protocol.keys:type_name -> go_template.api.Server.Crypto.Key
-	11, // 15: go_template.api.Server.Crypto.Protocol.replay_window:type_name -> google.protobuf.Duration
+	2,  // 0: kratos_template_name.api.Bootstrap.app:type_name -> kratos_template_name.api.App
+	3,  // 1: kratos_template_name.api.Bootstrap.server:type_name -> kratos_template_name.api.Server
+	1,  // 2: kratos_template_name.api.Bootstrap.background:type_name -> kratos_template_name.api.Background
+	4,  // 3: kratos_template_name.api.Bootstrap.log:type_name -> kratos_template_name.api.Log
+	4,  // 4: kratos_template_name.api.Bootstrap.data_log:type_name -> kratos_template_name.api.Log
+	11, // 5: kratos_template_name.api.Background.interval:type_name -> google.protobuf.Duration
+	5,  // 6: kratos_template_name.api.Server.http:type_name -> kratos_template_name.api.Server.HTTP
+	6,  // 7: kratos_template_name.api.Server.grpc:type_name -> kratos_template_name.api.Server.GRPC
+	7,  // 8: kratos_template_name.api.Server.auth:type_name -> kratos_template_name.api.Server.Auth
+	8,  // 9: kratos_template_name.api.Server.crypto:type_name -> kratos_template_name.api.Server.Crypto
+	11, // 10: kratos_template_name.api.Server.HTTP.timeout:type_name -> google.protobuf.Duration
+	11, // 11: kratos_template_name.api.Server.GRPC.timeout:type_name -> google.protobuf.Duration
+	10, // 12: kratos_template_name.api.Server.Crypto.http:type_name -> kratos_template_name.api.Server.Crypto.Protocol
+	10, // 13: kratos_template_name.api.Server.Crypto.grpc:type_name -> kratos_template_name.api.Server.Crypto.Protocol
+	9,  // 14: kratos_template_name.api.Server.Crypto.Protocol.keys:type_name -> kratos_template_name.api.Server.Crypto.Key
+	11, // 15: kratos_template_name.api.Server.Crypto.Protocol.replay_window:type_name -> google.protobuf.Duration
 	16, // [16:16] is the sub-list for method output_type
 	16, // [16:16] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name

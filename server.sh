@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # =============================================================================
-# server.sh - go_template Linux 服务注册脚本（幂等）
+# server.sh - kratos_template_name Linux 服务注册脚本（幂等）
 #
 # 服务器部署布局（release 压缩包解压后的目录，本脚本所在目录即部署目录）：
-#   /opt/go_template/
-#   ├── go_template              # 二进制
+#   /opt/kratos_template_name/
+#   ├── kratos_template_name              # 二进制
 #   ├── configs/
-#   │   └── go_template.yaml     # 配置
+#   │   └── kratos_template_name.yaml     # 配置
 #   └── server.sh                # 本脚本
 #
 # clone 构建场景：仓库根目录即脚本所在目录，构建时输出二进制到脚本同目录
-# （go build -o go_template ./cmd/app），或修改顶部 BIN_SRC 指向产物路径
+# （go build -o kratos_template_name ./cmd/app），或修改顶部 BIN_SRC 指向产物路径
 #
 # 用法（root 直接执行；有 sudo 时非 root 会自动提升）：
 #   ./server.sh install [bin_path]  # 注册并启动 systemd 服务（可选参数指定二进制路径；重复执行安全）
@@ -21,7 +21,7 @@
 #   ./server.sh uninstall       # 停止、禁用并移除服务（保留配置与日志）
 #
 # 幂等性说明：
-#   - 二进制变化检测：与上次安装记录（.go_template.md5）比 md5，
+#   - 二进制变化检测：与上次安装记录（.kratos_template_name.md5）比 md5，
 #     覆盖新版后 install 自动重启
 #   - 配置文件仅在目标不存在时安装，绝不覆盖线上配置
 #   - systemd unit 内容有变化才重写并 daemon-reload
@@ -30,12 +30,12 @@
 set -euo pipefail
 
 # --------------------------- 可配置项（按需修改） ---------------------------
-SERVICE_NAME="go_template"                       # systemd 服务名
-INSTALL_DIR="/opt/go_template"                   # 安装目录
-BIN_NAME="go_template"                           # 二进制文件名
-BIN_SRC=""                                       # 二进制源路径（留空=脚本同目录的 go_template；建议填绝对路径）
-CONFIG_NAME="go_template.yaml"                   # 配置文件名
-RUN_USER="go_template"                           # 运行服务的系统用户
+SERVICE_NAME="kratos_template_name"                       # systemd 服务名
+INSTALL_DIR="/opt/kratos_template_name"                   # 安装目录
+BIN_NAME="kratos_template_name"                           # 二进制文件名
+BIN_SRC=""                                       # 二进制源路径（留空=脚本同目录的 kratos_template_name；建议填绝对路径）
+CONFIG_NAME="kratos_template_name.yaml"                   # 配置文件名
+RUN_USER="kratos_template_name"                           # 运行服务的系统用户
 MANAGE_USER=1                                    # 运行用户管理：1=自动创建/删除（默认），0=不管理（需预先存在）
 
 # 源文件：默认与本脚本同目录（release 解压布局，见文件头说明；配置位于 configs/ 子目录）
@@ -146,7 +146,7 @@ do_install() {
     local unit_content
     unit_content=$(cat <<EOF
 [Unit]
-Description=Go Template Service
+Description=${SERVICE_NAME} Service
 After=network-online.target
 Wants=network-online.target
 # 不限制重启次数：崩溃后无限自动重启（默认 10s 内 5 次会触发 start-limit 停止重启）
@@ -202,7 +202,7 @@ do_status()  { systemctl status "$SERVICE_NAME" --no-pager -l || true; }
 # 实时跟踪服务日志（Ctrl+C 退出）；额外参数透传给 journalctl，如：./server.sh logs -n 200 --no-pager
 do_logs() {
     journalctl -u "$SERVICE_NAME" -n 50 -f "$@" 2>&1 || \
-        die "journalctl 不可用（可能是容器内无 journald），请直接查看文件日志：tail -f ${LOG_DIR}/go_template.log"
+        die "journalctl 不可用（可能是容器内无 journald），请直接查看文件日志：tail -f ${LOG_DIR}/kratos_template_name.log"
 }
 
 do_uninstall() {
